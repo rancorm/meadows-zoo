@@ -3,6 +3,9 @@ import { playwright } from '@vitest/browser-playwright';
 import { sveltekit } from '@sveltejs/kit/vite';
 
 export default defineConfig({
+	server: {
+		allowedHosts: ['meadowszoo.ca'],
+	},
 	plugins: [sveltekit()],
 	test: {
 		expect: { requireAssertions: true },
