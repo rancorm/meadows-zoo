@@ -1,3 +1,5 @@
+![Header Image](header.png)
+
 # Meadows Zoo
 
 Systems modeling software based on principles from the book 'Thinking in Systems' by Donella Meadows.
