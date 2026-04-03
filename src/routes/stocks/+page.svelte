@@ -2,7 +2,7 @@
   import { CreateStockSchema } from '$lib/models/stock';
   import { v4 as uuid4 } from 'uuid';
 
-  let form = $state({ name: '' });
+  let form = $state({ name: '', initialValue: 0 });
   let errors: Record<string, string[]> = $state({});
   let successMessage = $state('');
   
@@ -21,7 +21,10 @@
 
     const isValid = validate();
 
-    if (!isValid) return;
+    if (!isValid) {
+		console.log('Invalid form');
+		return;
+	}
 
     // simulate creating a stock (client-only)
     const stock = {
@@ -35,13 +38,19 @@
 
     // reset form
     form.name = '';
-    errors = {};
+	form.initialValue = 0;
+	errors = {};
   }
 </script>
 
 <input
   bind:value={form.name}
   placeholder="Stock Name"
+/>
+<input
+  type="number"
+  bind:value={form.initialValue}
+  placeholder="Stock Initial Value"
 />
 
 {#if errors.name}
