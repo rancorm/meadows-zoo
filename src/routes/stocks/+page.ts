@@ -1,7 +1,7 @@
-import type { LayoutLoad } from './$types'
+import type { PageLoad } from './$types'
 
-export const load: LayoutLoad = () => {
+export const load: PageLoad = () => {
 	return {
-		page: 'Stocks',
+		title: 'Stocks',
 	};
 };

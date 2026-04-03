@@ -1,9 +1,10 @@
 <script lang="ts">
 	import favicon from '$lib/assets/favicon.svg';
+	import { page } from '$app/state';
 	import type { LayoutProps } from './$types';
 
 	let { data, children }: LayoutProps = $props();
-	let pageTitle = data.name;
+	let pageTitle = $derived(page.data.title ? `${data.name} - ${page.data.title}` : data.name);
 </script>
 
 <svelte:head>
