@@ -22,8 +22,7 @@ Systems modeling software based on principles from the book 'Thinking in Systems
 
 Project makes use of the following add-ons:
 
-- D3.js
-- Cytoscape.js
+- Cytoscape
 - Zod
 
 ## Features
