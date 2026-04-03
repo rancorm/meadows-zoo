@@ -1,0 +1,8 @@
+export const ParameterSchema = z.object({
+	id: z.string().uuid(),
+	name: z.string().min(1),
+	value: z.number().finite(),
+	units: z.string().min(1).optional(),
+});
+
+export type Parameter = z.infer<typeof ParameterSchema>;

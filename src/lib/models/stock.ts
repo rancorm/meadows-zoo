@@ -3,9 +3,10 @@ import { z } from 'zod';
 export const StockSchema = z.object({
 	id: z.string().uuid(),
 	name: z.string().min(1),
-	initialValue: z.number()
+	label: z.string().min(1).optional(),
+	initialValue: z.number().finite(),
+	units: z.string().min(1).optional(),
 });
-
 export const CreateStockSchema = StockSchema.omit({
 	id: true
 });

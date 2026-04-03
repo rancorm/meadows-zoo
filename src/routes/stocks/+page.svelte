@@ -2,7 +2,12 @@
   import { CreateStockSchema } from '$lib/models/stock';
   import { v4 as uuid4 } from 'uuid';
 
-  let form = $state({ name: '', initialValue: 0 });
+  let form = $state({
+	name: '',
+	initialValue: 0,
+	label: '',
+	units: '',
+	});
   let errors: Record<string, string[]> = $state({});
   let successMessage = $state('');
   
@@ -39,6 +44,7 @@
     // reset form
     form.name = '';
 	form.initialValue = 0;
+	form.label = '';
 	errors = {};
   }
 </script>
@@ -51,6 +57,14 @@
   type="number"
   bind:value={form.initialValue}
   placeholder="Stock Initial Value"
+/>
+<input
+  bind:value={form.label}
+  placeholder="Stock Label"
+/>
+<input
+  bind:value={form.units}
+  placeholder="Stock Units"
 />
 
 {#if errors.name}
