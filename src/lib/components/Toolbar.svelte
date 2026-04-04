@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { save } from '$lib/stores';
+
 	interface Props {
 		mode?: 'select' | 'add-flow';
 		onaddstock?: () => void;
@@ -18,6 +20,7 @@
 	<button class:active={mode === 'add-flow'} onclick={onaddflow}>Add Flow</button>
 	<button onclick={onaddparameter}>Add Parameter</button>
 	<button onclick={home}>Home</button>
+	<button onclick={save}>Save</button>
 </div>
 
 <style>

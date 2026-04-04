@@ -2,6 +2,7 @@ import { writable } from 'svelte/store';
 import { browser } from '$app/environment';
 import type { System } from '$lib/models/system';
 
+// Randoms for generating system names
 const adjectives = ['Red', 'Blue', 'Swift', 'Calm', 'Bold', 'Warm', 'Dark', 'Bright', 'Wild', 'Quiet'];
 const nouns = ['River', 'Forest', 'Mountain', 'Prairie', 'Ocean', 'Desert', 'Meadow', 'Valley', 'Glacier', 'Canyon'];
 
@@ -18,12 +19,41 @@ const defaultSystem: System = {
 	flows: {},
 };
 
+function toSafeFilename(input) {
+	const str = String(input);
+
+	return str
+		.toLowerCase()
+		.trim()
+		.replace(/\s+/g, '-')
+		.replace(/[^a-z0-9-]/g, '') // keep only a-z, 0-9, dash
+		.replace(/-+/g, '-')
+		.replace(/^-|-$/g, '');
+}
+
 function loadSystem(): System {
 	if (!browser) return defaultSystem;
 	const stored = localStorage.getItem('mz-system');
 	return stored ? JSON.parse(stored) : defaultSystem;
 }
 
+function saveSystem(): System {
+	const stored = loadSystem(),
+		blob = new Blob([stored], { type: 'text/json' }),
+		anchor = document.createElement('a');
+
+	anchor.download = toSafeFilename(stored.name) + ".json";
+	anchor.href = (window.webkitURL || window.URL).createObjectURL(blob);
+	anchor.dataset.downloadurl = [
+		'text/json',
+		anchor.download,
+		anchor.href
+	].join(':');
+
+	anchor.click();
+}
+
+export const save = saveSystem;
 export const system = writable<System>(loadSystem());
 
 if (browser) {
