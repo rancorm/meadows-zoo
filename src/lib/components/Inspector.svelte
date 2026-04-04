@@ -5,9 +5,10 @@
 	interface Props {
 		selectedId: string | null;
 		onnamechange?: (id: string, name: string) => void;
+		onratechange?: (id: string, rateExpression: string) => void;
 	}
 
-	let { selectedId, onnamechange }: Props = $props();
+	let { selectedId, onnamechange, onratechange }: Props = $props();
 
 	let nameInput: HTMLInputElement | undefined = $state(undefined);
 
@@ -64,6 +65,9 @@
 		}));
 		if (field === 'name') {
 			onnamechange?.(selectedId, value);
+		}
+		if (field === 'rateExpression') {
+			onratechange?.(selectedId, value);
 		}
 	}
 </script>

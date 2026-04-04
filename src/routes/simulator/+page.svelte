@@ -4,7 +4,9 @@
 	import Inspector from '$lib/components/Inspector.svelte';
 	import { system } from '$lib/stores';
 	import { v4 as uuid4 } from 'uuid';
+	import { findReferencedParameters } from '$lib/utils/rateParser';
 	import type { Core } from 'cytoscape';
+	import type { System } from '$lib/models/system';
 
 	let cy: Core | undefined = $state(undefined);
 	let selectedId: string | null = $state(null);
@@ -41,6 +43,7 @@
 
 		cy.on('tap', 'edge', (evt) => {
 			if (mode === 'add-flow') return;
+			if (evt.target.data('type') === 'influence') return;
 			selectedId = evt.target.id();
 		});
 
@@ -85,6 +88,8 @@
 		if (stocks.length > 0 || params.length > 0) {
 			cy.layout({ name: 'grid' }).run();
 		}
+
+		syncInfluenceEdges();
 	}
 
 	function handleAddStock() {
@@ -176,8 +181,39 @@
 		selectedId = id;
 	}
 
+	function syncInfluenceEdges() {
+		if (!cy) return;
+		const sys = $system;
+
+		cy.$('edge[type="influence"]').remove();
+
+		for (const [flowId, flow] of Object.entries(sys.flows)) {
+			if (!flow.source || !flow.rateExpression) continue;
+			const paramIds = findReferencedParameters(flow.rateExpression, sys.parameters);
+			for (const paramId of paramIds) {
+				cy.add({
+					group: 'edges',
+					data: {
+						id: `inf-${paramId}-${flowId}`,
+						source: paramId,
+						target: flow.source,
+						type: 'influence',
+					},
+				});
+			}
+		}
+	}
+
 	function handleNameChange(id: string, name: string) {
 		cy?.getElementById(id).data('label', name);
+		// If a parameter was renamed, influence arrows may need updating
+		if ($system.parameters[id]) {
+			syncInfluenceEdges();
+		}
+	}
+
+	function handleRateChange(_id: string, _rateExpression: string) {
+		syncInfluenceEdges();
 	}
 
 	function handleKeydown(event: KeyboardEvent) {
@@ -198,7 +234,7 @@
 	/>
 	<div class="workspace">
 		<Canvas onready={handleReady} />
-		<Inspector {selectedId} onnamechange={handleNameChange} />
+		<Inspector {selectedId} onnamechange={handleNameChange} onratechange={handleRateChange} />
 	</div>
 </div>
 

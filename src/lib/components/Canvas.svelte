@@ -73,6 +73,18 @@
 					},
 				},
 				{
+					selector: 'edge[type="influence"]',
+					style: {
+						'line-style': 'dashed',
+						'line-color': '#9ca3af',
+						'target-arrow-color': '#9ca3af',
+						'target-arrow-shape': 'vee',
+						'width': 1.5,
+						'curve-style': 'bezier',
+						'label': '',
+					},
+				},
+				{
 					selector: 'edge:selected',
 					style: {
 						'width': 3,
