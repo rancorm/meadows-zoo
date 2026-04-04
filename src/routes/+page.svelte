@@ -1,26 +1,21 @@
-<script>
+<script lang="ts">
 	import { system } from '$lib/stores';
 
-	function timeout(funct, ms) {
-		window.setTimeout(funct, ms);
-	}
-
-	function openFile(event) {
-		const selected = event.target.files[0];
+	function openFile(event: Event) {
+		const input = event.target as HTMLInputElement;
+		const selected = input.files?.[0];
 		if (!selected) return;
 
 		const name = selected.name;
-		system.set({ name });
-		timeout(visit, 3000);
+		system.update((s) => ({ ...s, name }));
 	}
 
 	function openSim() {
-		console.log('Redirecting to simulator');
 		window.location.href = '/simulator';
 	}
 
-	function inputClick(elm) {
-		elm.target.closest('label').querySelector('input').click();
+	function inputClick(elm: MouseEvent) {
+		(elm.target as HTMLElement).closest('label')?.querySelector('input')?.click();
 	}
 </script>
 

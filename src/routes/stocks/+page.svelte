@@ -10,6 +10,8 @@
   let form = $state({
 	name: '',
 	initialValue: 0,
+	label: '',
+	units: '',
 	});
   let errors: Record<string, string[]> = $state({});
   let successMessage = $state('');
