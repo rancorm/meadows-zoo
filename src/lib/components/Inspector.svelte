@@ -6,9 +6,10 @@
 		selectedId: string | null;
 		onnamechange?: (id: string, name: string) => void;
 		onratechange?: (id: string, rateExpression: string) => void;
+		ondelete?: () => void;
 	}
 
-	let { selectedId, onnamechange, onratechange }: Props = $props();
+	let { selectedId, onnamechange, onratechange, ondelete }: Props = $props();
 
 	let nameInput: HTMLInputElement | undefined = $state(undefined);
 
@@ -101,6 +102,7 @@
 				oninput={(e) => updateStock('units', e.currentTarget.value || undefined)}
 			/>
 		</div>
+		<button class="delete-btn" onclick={ondelete}>Delete</button>
 	{:else if flow}
 		<div class="field">
 			<label for="flow-name">Name</label>
@@ -127,6 +129,7 @@
 			<span class="field-label">Target</span>
 			<span class="readonly">{flowTargetName}</span>
 		</div>
+		<button class="delete-btn" onclick={ondelete}>Delete</button>
 	{:else if parameter}
 		<div class="field">
 			<label for="param-name">Name</label>
@@ -154,6 +157,7 @@
 				oninput={(e) => updateParameter('units', e.currentTarget.value || undefined)}
 			/>
 		</div>
+		<button class="delete-btn" onclick={ondelete}>Delete</button>
 	{:else}
 		<p class="placeholder">Nothing selected</p>
 	{/if}
@@ -200,5 +204,21 @@
 	.readonly {
 		font-size: 0.9rem;
 		color: #333;
+	}
+
+	.delete-btn {
+		margin-top: 0.5rem;
+		padding: 0.3rem 0.6rem;
+		font-size: 0.85rem;
+		color: #dc2626;
+		background: none;
+		border: 1px solid #dc2626;
+		cursor: pointer;
+		min-width: auto;
+		min-height: auto;
+	}
+
+	.delete-btn:hover {
+		background: #fef2f2;
 	}
 </style>

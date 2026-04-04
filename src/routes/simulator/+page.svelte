@@ -216,9 +216,53 @@
 		syncInfluenceEdges();
 	}
 
+	function deleteSelected() {
+		if (!cy || !selectedId) return;
+		const id = selectedId;
+		const sys = $system;
+
+		if (sys.stocks[id]) {
+			const connectedFlowIds = Object.entries(sys.flows)
+				.filter(([, f]) => f.source === id || f.target === id)
+				.map(([fid]) => fid);
+
+			system.update((s) => {
+				const { [id]: _, ...stocks } = s.stocks;
+				const flows = { ...s.flows };
+				for (const fid of connectedFlowIds) {
+					delete flows[fid];
+				}
+				return { ...s, stocks, flows };
+			});
+
+			for (const fid of connectedFlowIds) {
+				cy.getElementById(fid).remove();
+			}
+		} else if (sys.flows[id]) {
+			system.update((s) => {
+				const { [id]: _, ...flows } = s.flows;
+				return { ...s, flows };
+			});
+		} else if (sys.parameters[id]) {
+			system.update((s) => {
+				const { [id]: _, ...parameters } = s.parameters;
+				return { ...s, parameters };
+			});
+		}
+
+		cy.getElementById(id).remove();
+		selectedId = null;
+		syncInfluenceEdges();
+	}
+
 	function handleKeydown(event: KeyboardEvent) {
 		if (event.key === 'Escape' && mode === 'add-flow') {
 			resetMode();
+		}
+		if ((event.key === 'Delete' || event.key === 'Backspace') && selectedId) {
+			if (document.activeElement?.tagName !== 'INPUT') {
+				deleteSelected();
+			}
 		}
 	}
 </script>
@@ -234,7 +278,7 @@
 	/>
 	<div class="workspace">
 		<Canvas onready={handleReady} />
-		<Inspector {selectedId} onnamechange={handleNameChange} onratechange={handleRateChange} />
+		<Inspector {selectedId} onnamechange={handleNameChange} onratechange={handleRateChange} ondelete={deleteSelected} />
 	</div>
 </div>
 
