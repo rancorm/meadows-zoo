@@ -43,12 +43,18 @@
 				{
 					selector: 'node[type="parameter"]',
 					style: {
-						'background-color': '#10b981',
+						'background-color': '#fff',
+						'border-width': 2,
+						'border-color': '#555',
 						'shape': 'ellipse',
-						'width': 90,
-						'height': 40,
+						'width': 20,
+						'height': 20,
 						'font-size': '12px',
-						'text-max-width': '70px',
+						'text-halign': 'right',
+						'text-valign': 'center',
+						'text-margin-x': 6,
+						'text-max-width': '80px',
+						'color': '#333',
 					},
 				},
 				{
