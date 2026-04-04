@@ -12,10 +12,21 @@ input {
 	padding: 0.25rem 0.5rem;
 }
 
-.content {
+.mz-content {
 	padding: 1.25em;
 }
 
-.bold {
+.mz-bold {
 	font-weight: bold;
+}
+
+.mz-system-counts {
+	display: grid;
+	grid-template-columns: auto auto;
+	gap: 0.15em 0.5em;
+	width: fit-content;
+}
+
+.mz-system-counts span:nth-child(odd) {
+	text-align: right;
 }
