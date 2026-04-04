@@ -1,12 +1,15 @@
 <script lang="ts">
+  import { system } from '$lib/stores';
   import { CreateStockSchema } from '$lib/models/stock';
   import { v4 as uuid4 } from 'uuid';
+
+  let { data } = $props();
+
+  let stocks = $derived($system.stocks);
 
   let form = $state({
 	name: '',
 	initialValue: 0,
-	label: '',
-	units: '',
 	});
   let errors: Record<string, string[]> = $state({});
   let successMessage = $state('');
@@ -31,50 +34,64 @@
 		return;
 	}
 
-    // simulate creating a stock (client-only)
     const stock = {
 	  id: uuid4(),
-      ...form
+      name: form.name,
+      initialValue: form.initialValue,
+      ...(form.label ? { label: form.label } : {}),
+      ...(form.units ? { units: form.units } : {}),
     };
 
-    console.log('Created stock:', stock);
+    system.update((s) => ({
+      ...s,
+      stocks: { ...s.stocks, [stock.id]: stock },
+    }));
 
     successMessage = `Stock '${stock.name}' created.`;
 
     // reset form
     form.name = '';
 	form.initialValue = 0;
-	form.label = '';
 	errors = {};
   }
 </script>
 
-<input
-  bind:value={form.name}
-  placeholder="Stock Name"
-/>
-<input
-  type="number"
-  bind:value={form.initialValue}
-  placeholder="Stock Initial Value"
-/>
-<input
-  bind:value={form.label}
-  placeholder="Stock Label"
-/>
-<input
-  bind:value={form.units}
-  placeholder="Stock Units"
-/>
+<h1>{data.title}</h1>
 
-{#if errors.name}
-  <p style="color: red;">{errors.name[0]}</p>
-{/if}
+<div>
+	<input
+		bind:value={form.name}
+		placeholder="Stock Name"
+	/>
+	<input
+		type="number"
+		bind:value={form.initialValue}
+		placeholder="Stock Initial Value"
+	/>
+	<input
+		bind:value={form.label}
+		placeholder="Stock Label"
+	/>
+	<input
+		bind:value={form.units}
+		placeholder="Stock Units"
+	/>
+</div>
 
 <button onclick={handleSubmit}>
   Create Stock
 </button>
 
+{#if errors.name}
+  <p style="color: red;">{errors.name[0]}</p>
+{/if}
+
 {#if successMessage}
   <p style="color: green;">{successMessage}</p>
 {/if}
+
+{#each Object.entries(stocks) as [id, stock]}
+  <div>
+    <strong>{stock.name}</strong> — {stock.initialValue} {stock.units ?? ''}
+  </div>
+{/each}

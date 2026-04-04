@@ -8,7 +8,7 @@ export const StockSchema = z.object({
 	units: z.string().min(1).optional(),
 });
 export const CreateStockSchema = StockSchema.omit({
-	id: true
+	id: true,
 });
 
 export type Stock = z.infer<typeof StockSchema>;
