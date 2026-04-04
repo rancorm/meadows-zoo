@@ -1,10 +1,71 @@
 <script lang="ts">
-	// Will later accept selectedElement prop
+	import { system } from '$lib/stores';
+	import { tick } from 'svelte';
+
+	interface Props {
+		selectedId: string | null;
+		onnamechange?: (id: string, name: string) => void;
+	}
+
+	let { selectedId, onnamechange }: Props = $props();
+
+	let nameInput: HTMLInputElement | undefined = $state(undefined);
+
+	let stock = $derived(selectedId ? $system.stocks[selectedId] : null);
+
+	$effect(() => {
+		if (stock && nameInput) {
+			tick().then(() => nameInput?.focus());
+		}
+	});
+
+	function updateStock(field: string, value: string | number | undefined) {
+		if (!selectedId) return;
+		system.update((s) => ({
+			...s,
+			stocks: {
+				...s.stocks,
+				[selectedId]: { ...s.stocks[selectedId], [field]: value },
+			},
+		}));
+		if (field === 'name' && typeof value === 'string') {
+			onnamechange?.(selectedId, value);
+		}
+	}
 </script>
 
 <aside class="inspector">
 	<h3>Inspector</h3>
-	<p class="placeholder">Nothing selected</p>
+	{#if stock}
+		<div class="field">
+			<label for="stock-name">Name</label>
+			<input
+				id="stock-name"
+				bind:this={nameInput}
+				value={stock.name}
+				oninput={(e) => updateStock('name', e.currentTarget.value)}
+			/>
+		</div>
+		<div class="field">
+			<label for="stock-initial">Initial Value</label>
+			<input
+				id="stock-initial"
+				type="number"
+				value={stock.initialValue}
+				oninput={(e) => updateStock('initialValue', Number(e.currentTarget.value))}
+			/>
+		</div>
+		<div class="field">
+			<label for="stock-units">Units</label>
+			<input
+				id="stock-units"
+				value={stock.units ?? ''}
+				oninput={(e) => updateStock('units', e.currentTarget.value || undefined)}
+			/>
+		</div>
+	{:else}
+		<p class="placeholder">Nothing selected</p>
+	{/if}
 </aside>
 
 <style>
@@ -24,5 +85,23 @@
 	.placeholder {
 		color: #999;
 		font-size: 0.9rem;
+	}
+
+	.field {
+		margin-bottom: 0.75rem;
+	}
+
+	.field label {
+		display: block;
+		font-size: 0.8rem;
+		color: #555;
+		margin-bottom: 0.2rem;
+	}
+
+	.field input {
+		width: 100%;
+		box-sizing: border-box;
+		font-size: 0.9rem;
+		padding: 0.3rem 0.4rem;
 	}
 </style>

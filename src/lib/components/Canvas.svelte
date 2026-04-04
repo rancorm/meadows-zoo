@@ -34,6 +34,13 @@
 					},
 				},
 				{
+					selector: 'node:selected',
+					style: {
+						'border-width': 3,
+						'border-color': '#2563eb',
+					},
+				},
+				{
 					selector: 'edge',
 					style: {
 						'width': 2,
