@@ -7,8 +7,7 @@ export const FlowSchema = z.object({
 	source: z.string().uuid().optional(),
 	target: z.string().uuid().optional(),
 
-	// placeholder — runtime only
-	rate: z.function({ output: z.number() }),
+	rateExpression: z.string().default('0'),
 });
 
 export type Flow = z.infer<typeof FlowSchema>;

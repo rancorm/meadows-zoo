@@ -11,10 +11,15 @@
 
 	let nameInput: HTMLInputElement | undefined = $state(undefined);
 
-	let stock = $derived(selectedId ? $system.stocks[selectedId] : null);
+	let stock = $derived(selectedId ? $system.stocks[selectedId] ?? null : null);
+	let flow = $derived(selectedId && !stock ? $system.flows[selectedId] ?? null : null);
+
+	// Resolve source/target stock names for flow display
+	let flowSourceName = $derived(flow?.source ? $system.stocks[flow.source]?.name ?? '?' : '?');
+	let flowTargetName = $derived(flow?.target ? $system.stocks[flow.target]?.name ?? '?' : '?');
 
 	$effect(() => {
-		if (stock && nameInput) {
+		if ((stock || flow) && nameInput) {
 			tick().then(() => nameInput?.focus());
 		}
 	});
@@ -29,6 +34,20 @@
 			},
 		}));
 		if (field === 'name' && typeof value === 'string') {
+			onnamechange?.(selectedId, value);
+		}
+	}
+
+	function updateFlow(field: string, value: string) {
+		if (!selectedId) return;
+		system.update((s) => ({
+			...s,
+			flows: {
+				...s.flows,
+				[selectedId]: { ...s.flows[selectedId], [field]: value },
+			},
+		}));
+		if (field === 'name') {
 			onnamechange?.(selectedId, value);
 		}
 	}
@@ -63,6 +82,32 @@
 				oninput={(e) => updateStock('units', e.currentTarget.value || undefined)}
 			/>
 		</div>
+	{:else if flow}
+		<div class="field">
+			<label for="flow-name">Name</label>
+			<input
+				id="flow-name"
+				bind:this={nameInput}
+				value={flow.name}
+				oninput={(e) => updateFlow('name', e.currentTarget.value)}
+			/>
+		</div>
+		<div class="field">
+			<label for="flow-rate">Rate</label>
+			<input
+				id="flow-rate"
+				value={flow.rateExpression}
+				oninput={(e) => updateFlow('rateExpression', e.currentTarget.value)}
+			/>
+		</div>
+		<div class="field">
+			<span class="field-label">Source</span>
+			<span class="readonly">{flowSourceName}</span>
+		</div>
+		<div class="field">
+			<span class="field-label">Target</span>
+			<span class="readonly">{flowTargetName}</span>
+		</div>
 	{:else}
 		<p class="placeholder">Nothing selected</p>
 	{/if}
@@ -91,7 +136,8 @@
 		margin-bottom: 0.75rem;
 	}
 
-	.field label {
+	.field label,
+	.field .field-label {
 		display: block;
 		font-size: 0.8rem;
 		color: #555;
@@ -103,5 +149,10 @@
 		box-sizing: border-box;
 		font-size: 0.9rem;
 		padding: 0.3rem 0.4rem;
+	}
+
+	.readonly {
+		font-size: 0.9rem;
+		color: #333;
 	}
 </style>

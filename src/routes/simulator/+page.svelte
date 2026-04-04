@@ -8,21 +8,52 @@
 
 	let cy: Core | undefined = $state(undefined);
 	let selectedId: string | null = $state(null);
+	let mode: 'select' | 'add-flow' = $state('select');
+	let flowSource: string | null = $state(null);
+
+	function resetMode() {
+		if (flowSource && cy) {
+			cy.getElementById(flowSource).removeClass('flow-source');
+		}
+		mode = 'select';
+		flowSource = null;
+	}
 
 	function handleReady(instance: Core) {
 		cy = instance;
 
 		cy.on('tap', 'node', (evt) => {
+			const nodeId = evt.target.id();
+
+			if (mode === 'add-flow') {
+				if (!flowSource) {
+					flowSource = nodeId;
+					evt.target.addClass('flow-source');
+				} else if (nodeId !== flowSource) {
+					createFlow(flowSource, nodeId);
+					resetMode();
+				}
+				return;
+			}
+
+			selectedId = nodeId;
+		});
+
+		cy.on('tap', 'edge', (evt) => {
+			if (mode === 'add-flow') return;
 			selectedId = evt.target.id();
 		});
 
 		cy.on('tap', (evt) => {
 			if (evt.target === cy) {
+				if (mode === 'add-flow') {
+					resetMode();
+				}
 				selectedId = null;
 			}
 		});
 
-		// Hydrate existing stocks from store
+		// Hydrate existing stocks
 		const stocks = Object.values($system.stocks);
 		for (const stock of stocks) {
 			cy.add({
@@ -30,6 +61,18 @@
 				data: { id: stock.id, label: stock.name, type: 'stock' },
 			});
 		}
+
+		// Hydrate existing flows
+		const flows = Object.values($system.flows);
+		for (const flow of flows) {
+			if (flow.source && flow.target && cy.getElementById(flow.source).length && cy.getElementById(flow.target).length) {
+				cy.add({
+					group: 'edges',
+					data: { id: flow.id, source: flow.source, target: flow.target, label: flow.name, type: 'flow' },
+				});
+			}
+		}
+
 		if (stocks.length > 0) {
 			cy.layout({ name: 'grid' }).run();
 		}
@@ -37,6 +80,7 @@
 
 	function handleAddStock() {
 		if (!cy) return;
+		resetMode();
 
 		const id = uuid4();
 		const stockNum = Object.keys($system.stocks).length + 1;
@@ -63,7 +107,36 @@
 	}
 
 	function handleAddFlow() {
-		console.log('Add Flow clicked');
+		if (mode === 'add-flow') {
+			resetMode();
+		} else {
+			mode = 'add-flow';
+			flowSource = null;
+			selectedId = null;
+			cy?.$(':selected').unselect();
+		}
+	}
+
+	function createFlow(sourceId: string, targetId: string) {
+		if (!cy) return;
+
+		const id = uuid4();
+		const flowNum = Object.keys($system.flows).length + 1;
+		const flow = { id, name: `Flow ${flowNum}`, source: sourceId, target: targetId, rateExpression: '0' };
+
+		system.update((s) => ({
+			...s,
+			flows: { ...s.flows, [id]: flow },
+		}));
+
+		cy.add({
+			group: 'edges',
+			data: { id, source: sourceId, target: targetId, label: flow.name, type: 'flow' },
+		});
+
+		cy.$(':selected').unselect();
+		cy.getElementById(id).select();
+		selectedId = id;
 	}
 
 	function handleAddParameter() {
@@ -73,10 +146,19 @@
 	function handleNameChange(id: string, name: string) {
 		cy?.getElementById(id).data('label', name);
 	}
+
+	function handleKeydown(event: KeyboardEvent) {
+		if (event.key === 'Escape' && mode === 'add-flow') {
+			resetMode();
+		}
+	}
 </script>
+
+<svelte:window onkeydown={handleKeydown} />
 
 <div class="simulator">
 	<Toolbar
+		{mode}
 		onaddstock={handleAddStock}
 		onaddflow={handleAddFlow}
 		onaddparameter={handleAddParameter}

@@ -1,16 +1,17 @@
 <script lang="ts">
 	interface Props {
+		mode?: 'select' | 'add-flow';
 		onaddstock?: () => void;
 		onaddflow?: () => void;
 		onaddparameter?: () => void;
 	}
 
-	let { onaddstock, onaddflow, onaddparameter }: Props = $props();
+	let { mode = 'select', onaddstock, onaddflow, onaddparameter }: Props = $props();
 </script>
 
 <div class="toolbar">
 	<button onclick={onaddstock}>Add Stock</button>
-	<button onclick={onaddflow}>Add Flow</button>
+	<button class:active={mode === 'add-flow'} onclick={onaddflow}>Add Flow</button>
 	<button onclick={onaddparameter}>Add Parameter</button>
 </div>
 
@@ -29,5 +30,11 @@
 		padding: 0.35rem 0.75rem;
 		font-size: 0.9rem;
 		cursor: pointer;
+	}
+
+	.toolbar button.active {
+		background: #2563eb;
+		color: #fff;
+		border-color: #1d4ed8;
 	}
 </style>

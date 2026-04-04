@@ -41,6 +41,14 @@
 					},
 				},
 				{
+					selector: 'node.flow-source',
+					style: {
+						'border-width': 3,
+						'border-color': '#f59e0b',
+						'border-style': 'dashed',
+					},
+				},
+				{
 					selector: 'edge',
 					style: {
 						'width': 2,
@@ -51,6 +59,14 @@
 						'label': 'data(label)',
 						'font-size': '12px',
 						'text-rotation': 'autorotate',
+					},
+				},
+				{
+					selector: 'edge:selected',
+					style: {
+						'width': 3,
+						'line-color': '#2563eb',
+						'target-arrow-color': '#2563eb',
 					},
 				},
 			],
