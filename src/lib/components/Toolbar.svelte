@@ -7,12 +7,17 @@
 	}
 
 	let { mode = 'select', onaddstock, onaddflow, onaddparameter }: Props = $props();
+
+	function home() {
+		window.location.href = '/';
+	}
 </script>
 
 <div class="toolbar">
 	<button onclick={onaddstock}>Add Stock</button>
 	<button class:active={mode === 'add-flow'} onclick={onaddflow}>Add Flow</button>
 	<button onclick={onaddparameter}>Add Parameter</button>
+	<button onclick={home}>Home</button>
 </div>
 
 <style>
