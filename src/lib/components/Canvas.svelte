@@ -82,6 +82,13 @@
 					},
 				},
 				{
+					selector: 'node[type="valve"]:selected',
+					style: {
+						'border-width': 3,
+						'border-color': '#dc2626',
+					},
+				},
+				{
 					selector: 'edge',
 					style: {
 						'width': 2,
@@ -118,11 +125,11 @@
 					},
 				},
 				{
-					selector: 'edge:selected',
+					selector: 'edge:selected, edge.highlighted',
 					style: {
 						'width': 3,
-						'line-color': '#2563eb',
-						'target-arrow-color': '#2563eb',
+						'line-color': '#dc2626',
+						'target-arrow-color': '#dc2626',
 					},
 				},
 			],

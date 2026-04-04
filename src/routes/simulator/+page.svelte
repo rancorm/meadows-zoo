@@ -43,6 +43,11 @@
 			}
 
 			selectedId = nodeId;
+			cy.$('edge.highlighted').removeClass('highlighted');
+			if (nodeType === 'valve') {
+				cy.getElementById(`${nodeId}-in`).addClass('highlighted');
+				cy.getElementById(`${nodeId}-out`).addClass('highlighted');
+			}
 		});
 
 		cy.on('tap', (evt) => {
@@ -50,6 +55,7 @@
 				if (mode === 'add-flow') {
 					resetMode();
 				}
+				cy.$('edge.highlighted').removeClass('highlighted');
 				selectedId = null;
 			}
 		});
