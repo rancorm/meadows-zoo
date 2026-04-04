@@ -3,6 +3,7 @@
 	import Toolbar from '$lib/components/Toolbar.svelte';
 	import Inspector from '$lib/components/Inspector.svelte';
 	import ParametersPanel from '$lib/components/ParametersPanel.svelte';
+	import StatePanel from '$lib/components/StatePanel.svelte';
 	import { system } from '$lib/stores';
 	import { v4 as uuid4 } from 'uuid';
 	import { findReferencedParameters } from '$lib/utils/rateParser';
@@ -303,6 +304,7 @@
 		<div class="canvas-area">
 			<Canvas onready={handleReady} />
 			<ParametersPanel onselect={(id) => { selectedId = id; cy?.$(':selected').unselect(); cy?.getElementById(id).select(); }} />
+				<StatePanel onselect={(id) => { selectedId = id; cy?.$(':selected').unselect(); cy?.getElementById(id).select(); }} />
 		</div>
 		<Inspector {selectedId} onnamechange={handleNameChange} onlabelchange={handleLabelChange} onratechange={handleRateChange} ondelete={deleteSelected} />
 	</div>
