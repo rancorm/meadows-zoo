@@ -60,6 +60,20 @@
 					},
 				},
 				{
+					selector: 'node[type="valve"]',
+					style: {
+						'shape': 'diamond',
+						'background-color': '#fff',
+						'border-width': 2,
+						'border-color': '#4a90d9',
+						'width': 55,
+						'height': 55,
+						'font-size': '11px',
+						'text-max-width': '40px',
+						'color': '#333',
+					},
+				},
+				{
 					selector: 'edge',
 					style: {
 						'width': 2,
@@ -70,6 +84,17 @@
 						'label': 'data(label)',
 						'font-size': '12px',
 						'text-rotation': 'autorotate',
+					},
+				},
+				{
+					selector: 'edge[type="pipe"]',
+					style: {
+						'width': 3,
+						'line-color': '#4a90d9',
+						'target-arrow-color': '#4a90d9',
+						'target-arrow-shape': 'triangle',
+						'curve-style': 'straight',
+						'label': '',
 					},
 				},
 				{

@@ -19,7 +19,7 @@ const defaultSystem: System = {
 	flows: {},
 };
 
-function toSafeFilename(input) {
+function toSafeFilename(input: string) {
 	const str = String(input);
 
 	return str
@@ -37,9 +37,9 @@ function loadSystem(): System {
 	return stored ? JSON.parse(stored) : defaultSystem;
 }
 
-function saveSystem(): System {
+function saveSystem(): void {
 	const stored = loadSystem(),
-		blob = new Blob([stored], { type: 'text/json' }),
+		blob = new Blob([JSON.stringify(stored)], { type: 'text/json' }),
 		anchor = document.createElement('a');
 
 	anchor.download = toSafeFilename(stored.name) + ".json";

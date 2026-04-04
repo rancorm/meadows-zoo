@@ -27,8 +27,10 @@
 
 		cy.on('tap', 'node', (evt) => {
 			const nodeId = evt.target.id();
+			const nodeType = evt.target.data('type');
 
 			if (mode === 'add-flow') {
+				if (nodeType === 'valve') return;
 				if (!flowSource) {
 					flowSource = nodeId;
 					evt.target.addClass('flow-source');
@@ -40,12 +42,6 @@
 			}
 
 			selectedId = nodeId;
-		});
-
-		cy.on('tap', 'edge', (evt) => {
-			if (mode === 'add-flow') return;
-			if (evt.target.data('type') === 'influence') return;
-			selectedId = evt.target.id();
 		});
 
 		cy.on('tap', (evt) => {
@@ -66,13 +62,24 @@
 			});
 		}
 
-		// Hydrate existing flows
+		// Hydrate existing flows as valve nodes + pipe edges
 		const flows = Object.values($system.flows);
 		for (const flow of flows) {
 			if (flow.source && flow.target && cy.getElementById(flow.source).length && cy.getElementById(flow.target).length) {
+				const sp = cy.getElementById(flow.source).position();
+				const tp = cy.getElementById(flow.target).position();
+				cy.add({
+					group: 'nodes',
+					data: { id: flow.id, label: flow.name, type: 'valve' },
+					position: { x: (sp.x + tp.x) / 2, y: (sp.y + tp.y) / 2 },
+				});
 				cy.add({
 					group: 'edges',
-					data: { id: flow.id, source: flow.source, target: flow.target, label: flow.name, type: 'flow' },
+					data: { id: `${flow.id}-in`, source: flow.source, target: flow.id, type: 'pipe' },
+				});
+				cy.add({
+					group: 'edges',
+					data: { id: `${flow.id}-out`, source: flow.id, target: flow.target, type: 'pipe' },
 				});
 			}
 		}
@@ -144,9 +151,21 @@
 			flows: { ...s.flows, [id]: flow },
 		}));
 
+		const sp = cy.getElementById(sourceId).position();
+		const tp = cy.getElementById(targetId).position();
+
+		cy.add({
+			group: 'nodes',
+			data: { id, label: flow.name, type: 'valve' },
+			position: { x: (sp.x + tp.x) / 2, y: (sp.y + tp.y) / 2 },
+		});
 		cy.add({
 			group: 'edges',
-			data: { id, source: sourceId, target: targetId, label: flow.name, type: 'flow' },
+			data: { id: `${id}-in`, source: sourceId, target: id, type: 'pipe' },
+		});
+		cy.add({
+			group: 'edges',
+			data: { id: `${id}-out`, source: id, target: targetId, type: 'pipe' },
 		});
 
 		cy.$(':selected').unselect();
@@ -197,7 +216,7 @@
 					data: {
 						id: `inf-${paramId}-${flowId}`,
 						source: paramId,
-						target: flow.source,
+						target: flowId,
 						type: 'influence',
 					},
 				});
