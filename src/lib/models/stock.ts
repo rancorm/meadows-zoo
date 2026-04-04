@@ -6,6 +6,8 @@ export const StockSchema = z.object({
 	label: z.string().min(1).optional(),
 	initialValue: z.number().finite(),
 	units: z.string().min(1).optional(),
+	x: z.number().finite().optional(),
+	y: z.number().finite().optional(),
 });
 export const CreateStockSchema = StockSchema.omit({
 	id: true,

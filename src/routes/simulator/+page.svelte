@@ -43,10 +43,10 @@
 			}
 
 			selectedId = nodeId;
-			cy.$('edge.highlighted').removeClass('highlighted');
+			instance.$('edge.highlighted').removeClass('highlighted');
 			if (nodeType === 'valve') {
-				cy.getElementById(`${nodeId}-in`).addClass('highlighted');
-				cy.getElementById(`${nodeId}-out`).addClass('highlighted');
+				instance.getElementById(`${nodeId}-in`).addClass('highlighted');
+				instance.getElementById(`${nodeId}-out`).addClass('highlighted');
 			}
 		});
 
@@ -55,30 +55,43 @@
 				if (mode === 'add-flow') {
 					resetMode();
 				}
-				cy.$('edge.highlighted').removeClass('highlighted');
+				instance.$('edge.highlighted').removeClass('highlighted');
 				selectedId = null;
 			}
 		});
 
 		// Hydrate existing stocks
 		const stocks = Object.values($system.stocks);
+		let hasPositions = false;
 		for (const stock of stocks) {
-			cy.add({
+			const opts: any = {
 				group: 'nodes',
 				data: { id: stock.id, label: stock.label ?? stock.name, type: 'stock' },
-			});
+			};
+			if (stock.x != null && stock.y != null) {
+				opts.position = { x: stock.x, y: stock.y };
+				hasPositions = true;
+			}
+			cy.add(opts);
 		}
 
 		// Hydrate existing flows as valve nodes + pipe edges
 		const flows = Object.values($system.flows);
 		for (const flow of flows) {
 			if (flow.source && flow.target && cy.getElementById(flow.source).length && cy.getElementById(flow.target).length) {
-				const sp = cy.getElementById(flow.source).position();
-				const tp = cy.getElementById(flow.target).position();
+				let position: { x: number; y: number };
+				if (flow.x != null && flow.y != null) {
+					position = { x: flow.x, y: flow.y };
+					hasPositions = true;
+				} else {
+					const sp = cy.getElementById(flow.source).position();
+					const tp = cy.getElementById(flow.target).position();
+					position = { x: (sp.x + tp.x) / 2, y: (sp.y + tp.y) / 2 };
+				}
 				cy.add({
 					group: 'nodes',
 					data: { id: flow.id, label: flow.label ?? flow.name, type: 'valve' },
-					position: { x: (sp.x + tp.x) / 2, y: (sp.y + tp.y) / 2 },
+					position,
 				});
 				cy.add({
 					group: 'edges',
@@ -94,15 +107,37 @@
 		// Hydrate existing parameters
 		const params = Object.values($system.parameters);
 		for (const param of params) {
-			cy.add({
+			const opts: any = {
 				group: 'nodes',
 				data: { id: param.id, label: param.label ?? param.name, type: 'parameter' },
-			});
+			};
+			if (param.x != null && param.y != null) {
+				opts.position = { x: param.x, y: param.y };
+				hasPositions = true;
+			}
+			cy.add(opts);
 		}
 
-		if (stocks.length > 0 || params.length > 0) {
+		if (!hasPositions && (stocks.length > 0 || params.length > 0)) {
 			cy.layout({ name: 'grid' }).run();
 		}
+
+		// Persist node positions on drag
+		cy.on('dragfree', 'node', (evt) => {
+			const node = evt.target;
+			const id = node.id();
+			const pos = node.position();
+			system.update((s) => {
+				if (s.stocks[id]) {
+					return { ...s, stocks: { ...s.stocks, [id]: { ...s.stocks[id], x: pos.x, y: pos.y } } };
+				} else if (s.flows[id]) {
+					return { ...s, flows: { ...s.flows, [id]: { ...s.flows[id], x: pos.x, y: pos.y } } };
+				} else if (s.parameters[id]) {
+					return { ...s, parameters: { ...s.parameters, [id]: { ...s.parameters[id], x: pos.x, y: pos.y } } };
+				}
+				return s;
+			});
+		});
 
 		syncInfluenceEdges();
 	}
