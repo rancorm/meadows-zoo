@@ -1,0 +1,69 @@
+<script lang="ts">
+	import { onMount } from 'svelte';
+	import cytoscape from 'cytoscape';
+	import type { Core } from 'cytoscape';
+
+	let container: HTMLDivElement;
+	let cy: Core | undefined = $state(undefined);
+
+	interface Props {
+		onready?: (cy: Core) => void;
+	}
+
+	let { onready }: Props = $props();
+
+	onMount(() => {
+		cy = cytoscape({
+			container,
+			elements: [],
+			style: [
+				{
+					selector: 'node',
+					style: {
+						'background-color': '#4a90d9',
+						'label': 'data(label)',
+						'shape': 'round-rectangle',
+						'text-valign': 'center',
+						'text-halign': 'center',
+						'color': '#fff',
+						'font-size': '14px',
+						'width': 120,
+						'height': 50,
+						'text-wrap': 'wrap',
+						'text-max-width': '100px',
+					},
+				},
+				{
+					selector: 'edge',
+					style: {
+						'width': 2,
+						'line-color': '#666',
+						'target-arrow-color': '#666',
+						'target-arrow-shape': 'triangle',
+						'curve-style': 'bezier',
+						'label': 'data(label)',
+						'font-size': '12px',
+						'text-rotation': 'autorotate',
+					},
+				},
+			],
+			layout: { name: 'preset' },
+		});
+
+		onready?.(cy);
+
+		return () => {
+			cy?.destroy();
+		};
+	});
+</script>
+
+<div class="canvas" bind:this={container}></div>
+
+<style>
+	.canvas {
+		flex: 1;
+		min-height: 0;
+		background: #f8f9fa;
+	}
+</style>
