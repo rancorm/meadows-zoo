@@ -41,6 +41,17 @@
 					},
 				},
 				{
+					selector: 'node[type="parameter"]',
+					style: {
+						'background-color': '#10b981',
+						'shape': 'ellipse',
+						'width': 90,
+						'height': 40,
+						'font-size': '12px',
+						'text-max-width': '70px',
+					},
+				},
+				{
 					selector: 'node.flow-source',
 					style: {
 						'border-width': 3,

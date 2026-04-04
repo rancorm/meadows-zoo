@@ -73,7 +73,16 @@
 			}
 		}
 
-		if (stocks.length > 0) {
+		// Hydrate existing parameters
+		const params = Object.values($system.parameters);
+		for (const param of params) {
+			cy.add({
+				group: 'nodes',
+				data: { id: param.id, label: param.name, type: 'parameter' },
+			});
+		}
+
+		if (stocks.length > 0 || params.length > 0) {
 			cy.layout({ name: 'grid' }).run();
 		}
 	}
@@ -140,7 +149,31 @@
 	}
 
 	function handleAddParameter() {
-		console.log('Add Parameter clicked');
+		if (!cy) return;
+		resetMode();
+
+		const id = uuid4();
+		const paramNum = Object.keys($system.parameters).length + 1;
+		const param = { id, name: `Param ${paramNum}`, value: 0 };
+
+		system.update((s) => ({
+			...s,
+			parameters: { ...s.parameters, [id]: param },
+		}));
+
+		const extent = cy.extent();
+		const x = (extent.x1 + extent.x2) / 2 + (Math.random() - 0.5) * 100;
+		const y = (extent.y1 + extent.y2) / 2 + (Math.random() - 0.5) * 100;
+
+		cy.add({
+			group: 'nodes',
+			data: { id, label: param.name, type: 'parameter' },
+			position: { x, y },
+		});
+
+		cy.$(':selected').unselect();
+		cy.getElementById(id).select();
+		selectedId = id;
 	}
 
 	function handleNameChange(id: string, name: string) {

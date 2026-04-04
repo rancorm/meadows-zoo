@@ -13,13 +13,14 @@
 
 	let stock = $derived(selectedId ? $system.stocks[selectedId] ?? null : null);
 	let flow = $derived(selectedId && !stock ? $system.flows[selectedId] ?? null : null);
+	let parameter = $derived(selectedId && !stock && !flow ? $system.parameters[selectedId] ?? null : null);
 
 	// Resolve source/target stock names for flow display
 	let flowSourceName = $derived(flow?.source ? $system.stocks[flow.source]?.name ?? '?' : '?');
 	let flowTargetName = $derived(flow?.target ? $system.stocks[flow.target]?.name ?? '?' : '?');
 
 	$effect(() => {
-		if ((stock || flow) && nameInput) {
+		if ((stock || flow || parameter) && nameInput) {
 			tick().then(() => nameInput?.focus());
 		}
 	});
@@ -31,6 +32,20 @@
 			stocks: {
 				...s.stocks,
 				[selectedId]: { ...s.stocks[selectedId], [field]: value },
+			},
+		}));
+		if (field === 'name' && typeof value === 'string') {
+			onnamechange?.(selectedId, value);
+		}
+	}
+
+	function updateParameter(field: string, value: string | number | undefined) {
+		if (!selectedId) return;
+		system.update((s) => ({
+			...s,
+			parameters: {
+				...s.parameters,
+				[selectedId]: { ...s.parameters[selectedId], [field]: value },
 			},
 		}));
 		if (field === 'name' && typeof value === 'string') {
@@ -107,6 +122,33 @@
 		<div class="field">
 			<span class="field-label">Target</span>
 			<span class="readonly">{flowTargetName}</span>
+		</div>
+	{:else if parameter}
+		<div class="field">
+			<label for="param-name">Name</label>
+			<input
+				id="param-name"
+				bind:this={nameInput}
+				value={parameter.name}
+				oninput={(e) => updateParameter('name', e.currentTarget.value)}
+			/>
+		</div>
+		<div class="field">
+			<label for="param-value">Value</label>
+			<input
+				id="param-value"
+				type="number"
+				value={parameter.value}
+				oninput={(e) => updateParameter('value', Number(e.currentTarget.value))}
+			/>
+		</div>
+		<div class="field">
+			<label for="param-units">Units</label>
+			<input
+				id="param-units"
+				value={parameter.units ?? ''}
+				oninput={(e) => updateParameter('units', e.currentTarget.value || undefined)}
+			/>
 		</div>
 	{:else}
 		<p class="placeholder">Nothing selected</p>
