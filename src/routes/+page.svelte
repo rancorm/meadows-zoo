@@ -5,7 +5,7 @@
 		window.setTimeout(funct, ms);
 	}
 
-	function file(event) {
+	function openFile(event) {
 		const selected = event.target.files[0];
 		if (!selected) return;
 
@@ -14,7 +14,7 @@
 		timeout(visit, 3000);
 	}
 
-	function visit() {
+	function visitLab() {
 		console.log('Redirecting to lab');
 		window.location.href = '/lab';
 	}
@@ -24,11 +24,11 @@
 <p>Check out the different system models. Open, view, or create your own in the <span class="bold">lab</span>.</p>
 
 <label>
-	<input type="file" onchange={file} hidden />
+	<input type="file" onchange={openFile} hidden />
 	<button onclick={(e) => e.target.closest('label').querySelector('input').click()}>Open Model...</button>
 </label>
-<button onclick={visit}>Visit Lab</button>
+<button onclick={visitLab}>Visit Lab</button>
 
-{#if $system}
-<p>Opening <span class="bold">{$system.name}</span> in the lab...</p>
+{#if $system.name != ''}
+<p>System: <span class="bold">{$system.name}</span></p>
 {/if}
