@@ -1,3 +1,8 @@
+import { z } from 'zod';
+import { StockSchema } from '$lib/models/stock';
+import { ParameterSchema } from '$lib/models/parameter';
+import { FlowSchema } from '$lib/models/flow';
+
 export const SystemSchema = z.object({
 	name: z.string().min(1),
 	stocks: z.record(z.string().uuid(), StockSchema),
