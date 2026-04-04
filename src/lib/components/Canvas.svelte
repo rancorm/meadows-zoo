@@ -20,12 +20,14 @@
 				{
 					selector: 'node',
 					style: {
-						'background-color': '#4a90d9',
+						'background-color': '#fff',
+						'border-width': 2,
+						'border-color': '#000',
 						'label': 'data(label)',
-						'shape': 'round-rectangle',
+						'shape': 'rectangle',
 						'text-valign': 'center',
 						'text-halign': 'center',
-						'color': '#fff',
+						'color': '#000',
 						'font-size': '14px',
 						'width': 120,
 						'height': 50,
@@ -37,7 +39,7 @@
 					selector: 'node:selected',
 					style: {
 						'border-width': 3,
-						'border-color': '#2563eb',
+						'border-color': '#dc2626',
 					},
 				},
 				{
@@ -71,7 +73,7 @@
 						'shape': 'diamond',
 						'background-color': '#fff',
 						'border-width': 2,
-						'border-color': '#4a90d9',
+						'border-color': '#000',
 						'width': 55,
 						'height': 55,
 						'font-size': '11px',
@@ -96,8 +98,8 @@
 					selector: 'edge[type="pipe"]',
 					style: {
 						'width': 3,
-						'line-color': '#4a90d9',
-						'target-arrow-color': '#4a90d9',
+						'line-color': '#000',
+						'target-arrow-color': '#000',
 						'target-arrow-shape': 'triangle',
 						'curve-style': 'straight',
 						'label': '',

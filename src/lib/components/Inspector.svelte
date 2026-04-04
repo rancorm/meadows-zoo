@@ -197,7 +197,14 @@
 		</div>
 		<button class="delete-btn" onclick={ondelete}>Delete</button>
 	{:else}
-		<p class="placeholder">Nothing selected</p>
+		<div class="field">
+			<label for="system-name">System Name</label>
+			<input
+				id="system-name"
+				value={$system.name}
+				oninput={(e) => system.update((s) => ({ ...s, name: e.currentTarget.value }))}
+			/>
+		</div>
 	{/if}
 </aside>
 
