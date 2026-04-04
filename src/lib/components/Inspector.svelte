@@ -12,6 +12,7 @@
 	let { selectedId, onnamechange, onratechange, ondelete }: Props = $props();
 
 	let nameInput: HTMLInputElement | undefined = $state(undefined);
+	let prevSelectedId: string | null = $state(null);
 
 	let stock = $derived(selectedId ? $system.stocks[selectedId] ?? null : null);
 	let flow = $derived(selectedId && !stock ? $system.flows[selectedId] ?? null : null);
@@ -22,8 +23,11 @@
 	let flowTargetName = $derived(flow?.target ? $system.stocks[flow.target]?.name ?? '?' : '?');
 
 	$effect(() => {
-		if ((stock || flow || parameter) && nameInput) {
-			tick().then(() => nameInput?.focus());
+		if (selectedId !== prevSelectedId) {
+			prevSelectedId = selectedId;
+			if (selectedId && nameInput) {
+				tick().then(() => nameInput?.focus());
+			}
 		}
 	});
 
