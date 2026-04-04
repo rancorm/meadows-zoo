@@ -17,7 +17,7 @@
 			{#each parameters as param}
 				<li>
 					<button class="param-row" onclick={() => onselect?.(param.id)}>
-						<span class="param-name">{param.name}</span>
+						<span class="param-name">{param.label ?? param.name}</span>
 						<span class="param-value">{param.value}{param.units ? ` ${param.units}` : ''}</span>
 					</button>
 				</li>

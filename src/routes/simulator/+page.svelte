@@ -58,7 +58,7 @@
 		for (const stock of stocks) {
 			cy.add({
 				group: 'nodes',
-				data: { id: stock.id, label: stock.name, type: 'stock' },
+				data: { id: stock.id, label: stock.label ?? stock.name, type: 'stock' },
 			});
 		}
 
@@ -70,7 +70,7 @@
 				const tp = cy.getElementById(flow.target).position();
 				cy.add({
 					group: 'nodes',
-					data: { id: flow.id, label: flow.name, type: 'valve' },
+					data: { id: flow.id, label: flow.label ?? flow.name, type: 'valve' },
 					position: { x: (sp.x + tp.x) / 2, y: (sp.y + tp.y) / 2 },
 				});
 				cy.add({
@@ -89,7 +89,7 @@
 		for (const param of params) {
 			cy.add({
 				group: 'nodes',
-				data: { id: param.id, label: param.name, type: 'parameter' },
+				data: { id: param.id, label: param.label ?? param.name, type: 'parameter' },
 			});
 		}
 
@@ -224,12 +224,15 @@
 		}
 	}
 
-	function handleNameChange(id: string, name: string) {
-		cy?.getElementById(id).data('label', name);
+	function handleNameChange(id: string, _name: string) {
 		// If a parameter was renamed, influence arrows may need updating
 		if ($system.parameters[id]) {
 			syncInfluenceEdges();
 		}
+	}
+
+	function handleLabelChange(id: string, label: string) {
+		cy?.getElementById(id).data('label', label);
 	}
 
 	function handleRateChange(_id: string, _rateExpression: string) {
@@ -301,7 +304,7 @@
 			<Canvas onready={handleReady} />
 			<ParametersPanel onselect={(id) => { selectedId = id; cy?.$(':selected').unselect(); cy?.getElementById(id).select(); }} />
 		</div>
-		<Inspector {selectedId} onnamechange={handleNameChange} onratechange={handleRateChange} ondelete={deleteSelected} />
+		<Inspector {selectedId} onnamechange={handleNameChange} onlabelchange={handleLabelChange} onratechange={handleRateChange} ondelete={deleteSelected} />
 	</div>
 </div>
 

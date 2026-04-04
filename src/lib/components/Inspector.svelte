@@ -5,13 +5,14 @@
 	interface Props {
 		selectedId: string | null;
 		onnamechange?: (id: string, name: string) => void;
+		onlabelchange?: (id: string, label: string) => void;
 		onratechange?: (id: string, rateExpression: string) => void;
 		ondelete?: () => void;
 	}
 
-	let { selectedId, onnamechange, onratechange, ondelete }: Props = $props();
+	let { selectedId, onnamechange, onlabelchange, onratechange, ondelete }: Props = $props();
 
-	let nameInput: HTMLInputElement | undefined = $state(undefined);
+	let labelInput: HTMLInputElement | undefined = $state(undefined);
 	let prevSelectedId: string | null = $state(null);
 
 	let stock = $derived(selectedId ? $system.stocks[selectedId] ?? null : null);
@@ -25,8 +26,8 @@
 	$effect(() => {
 		if (selectedId !== prevSelectedId) {
 			prevSelectedId = selectedId;
-			if (selectedId && nameInput) {
-				tick().then(() => nameInput?.focus());
+			if (selectedId && labelInput) {
+				tick().then(() => labelInput?.focus());
 			}
 		}
 	});
@@ -43,6 +44,9 @@
 		if (field === 'name' && typeof value === 'string') {
 			onnamechange?.(selectedId, value);
 		}
+		if (field === 'label' && typeof value === 'string') {
+			onlabelchange?.(selectedId, value);
+		}
 	}
 
 	function updateParameter(field: string, value: string | number | undefined) {
@@ -56,6 +60,9 @@
 		}));
 		if (field === 'name' && typeof value === 'string') {
 			onnamechange?.(selectedId, value);
+		}
+		if (field === 'label' && typeof value === 'string') {
+			onlabelchange?.(selectedId, value);
 		}
 	}
 
@@ -71,6 +78,9 @@
 		if (field === 'name') {
 			onnamechange?.(selectedId, value);
 		}
+		if (field === 'label') {
+			onlabelchange?.(selectedId, value);
+		}
 		if (field === 'rateExpression') {
 			onratechange?.(selectedId, value);
 		}
@@ -81,10 +91,18 @@
 	<h3>Inspector</h3>
 	{#if stock}
 		<div class="field">
+			<label for="stock-label">Label</label>
+			<input
+				id="stock-label"
+				bind:this={labelInput}
+				value={stock.label ?? stock.name}
+				oninput={(e) => updateStock('label', e.currentTarget.value)}
+			/>
+		</div>
+		<div class="field">
 			<label for="stock-name">Name</label>
 			<input
 				id="stock-name"
-				bind:this={nameInput}
 				value={stock.name}
 				oninput={(e) => updateStock('name', e.currentTarget.value)}
 			/>
@@ -109,10 +127,18 @@
 		<button class="delete-btn" onclick={ondelete}>Delete</button>
 	{:else if flow}
 		<div class="field">
+			<label for="flow-label">Label</label>
+			<input
+				id="flow-label"
+				bind:this={labelInput}
+				value={flow.label ?? flow.name}
+				oninput={(e) => updateFlow('label', e.currentTarget.value)}
+			/>
+		</div>
+		<div class="field">
 			<label for="flow-name">Name</label>
 			<input
 				id="flow-name"
-				bind:this={nameInput}
 				value={flow.name}
 				oninput={(e) => updateFlow('name', e.currentTarget.value)}
 			/>
@@ -136,10 +162,18 @@
 		<button class="delete-btn" onclick={ondelete}>Delete</button>
 	{:else if parameter}
 		<div class="field">
+			<label for="param-label">Label</label>
+			<input
+				id="param-label"
+				bind:this={labelInput}
+				value={parameter.label ?? parameter.name}
+				oninput={(e) => updateParameter('label', e.currentTarget.value)}
+			/>
+		</div>
+		<div class="field">
 			<label for="param-name">Name</label>
 			<input
 				id="param-name"
-				bind:this={nameInput}
 				value={parameter.name}
 				oninput={(e) => updateParameter('name', e.currentTarget.value)}
 			/>
