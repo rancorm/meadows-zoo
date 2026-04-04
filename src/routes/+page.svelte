@@ -14,9 +14,9 @@
 		timeout(visit, 3000);
 	}
 
-	function visitLab() {
-		console.log('Redirecting to lab');
-		window.location.href = '/lab';
+	function openSim() {
+		console.log('Redirecting to simulator');
+		window.location.href = '/simulator';
 	}
 
 	function inputClick(elm) {
@@ -25,13 +25,13 @@
 </script>
 
 <h1>Welcome to Meadows Zoo</h1>
-<p>Check out the different system models. Open, view, or create your own in the <span class="mz-bold">lab</span>.</p>
+<p>Check out the different system models. Open, view, or create your own in the <span class="mz-bold">simulator</span>.</p>
 
 <label>
 	<input type="file" onchange={openFile} hidden />
 	<button onclick={(e) => inputClick(e)}>Open System...</button>
 </label>
-<button onclick={visitLab}>Visit Lab</button>
+<button onclick={openSim}>Simulator</button>
 
 {#if $system.name != ''}
 <p>System: <span class="mz-bold">{$system.name}</span></p>
