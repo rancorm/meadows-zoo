@@ -68,6 +68,25 @@
 					},
 				},
 				{
+					selector: 'node[type="cloud"]',
+					style: {
+						'shape': 'rectangle',
+						'background-color': 'transparent',
+						'background-image': `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 56"><path d="M16,44 C4,44 -2,36 4,26 C-2,18 4,8 16,12 C20,2 32,-2 40,6 C46,0 58,2 60,12 C70,6 80,16 74,26 C82,36 74,44 60,44 Z" fill="white" stroke="black" stroke-width="2.5" stroke-linejoin="round"/></svg>')}`,
+						'background-fit': 'contain',
+						'border-width': 0,
+						'width': 70,
+						'height': 50,
+						'label': '',
+					},
+				},
+				{
+					selector: 'node[type="cloud"]:selected',
+					style: {
+						'background-image': `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 56"><path d="M16,44 C4,44 -2,36 4,26 C-2,18 4,8 16,12 C20,2 32,-2 40,6 C46,0 58,2 60,12 C70,6 80,16 74,26 C82,36 74,44 60,44 Z" fill="white" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round"/></svg>')}`,
+					},
+				},
+				{
 					selector: 'node.flow-source',
 					style: {
 						'border-width': 3,

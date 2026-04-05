@@ -75,33 +75,54 @@
 			cy.add(opts);
 		}
 
-		// Hydrate existing flows as valve nodes + pipe edges
+		// Hydrate existing flows as valve nodes + cloud sources/sinks + pipe edges
 		const flows = Object.values($system.flows);
 		for (const flow of flows) {
-			if (flow.source && flow.target && cy.getElementById(flow.source).length && cy.getElementById(flow.target).length) {
-				let position: { x: number; y: number };
-				if (flow.x != null && flow.y != null) {
-					position = { x: flow.x, y: flow.y };
-					hasPositions = true;
-				} else {
-					const sp = cy.getElementById(flow.source).position();
-					const tp = cy.getElementById(flow.target).position();
-					position = { x: (sp.x + tp.x) / 2, y: (sp.y + tp.y) / 2 };
-				}
+			const hasSource = flow.source && cy.getElementById(flow.source).length;
+			const hasTarget = flow.target && cy.getElementById(flow.target).length;
+			if (!hasSource && !hasTarget) continue;
+
+			const sourceId = hasSource ? flow.source! : `${flow.id}-cloud-src`;
+			const targetId = hasTarget ? flow.target! : `${flow.id}-cloud-tgt`;
+
+			let position: { x: number; y: number };
+			if (flow.x != null && flow.y != null) {
+				position = { x: flow.x, y: flow.y };
+				hasPositions = true;
+			} else {
+				const sp = hasSource ? cy.getElementById(sourceId).position() : { x: 100, y: 200 };
+				const tp = hasTarget ? cy.getElementById(targetId).position() : { x: 500, y: 200 };
+				position = { x: (sp.x + tp.x) / 2, y: (sp.y + tp.y) / 2 };
+			}
+
+			if (!hasSource) {
 				cy.add({
 					group: 'nodes',
-					data: { id: flow.id, label: flow.label ?? flow.name, type: 'valve' },
-					position,
-				});
-				cy.add({
-					group: 'edges',
-					data: { id: `${flow.id}-in`, source: flow.source, target: flow.id, type: 'pipe' },
-				});
-				cy.add({
-					group: 'edges',
-					data: { id: `${flow.id}-out`, source: flow.id, target: flow.target, type: 'pipe' },
+					data: { id: sourceId, type: 'cloud' },
+					position: { x: position.x - 120, y: position.y },
 				});
 			}
+			if (!hasTarget) {
+				cy.add({
+					group: 'nodes',
+					data: { id: targetId, type: 'cloud' },
+					position: { x: position.x + 120, y: position.y },
+				});
+			}
+
+			cy.add({
+				group: 'nodes',
+				data: { id: flow.id, label: flow.label ?? flow.name, type: 'valve' },
+				position,
+			});
+			cy.add({
+				group: 'edges',
+				data: { id: `${flow.id}-in`, source: sourceId, target: flow.id, type: 'pipe' },
+			});
+			cy.add({
+				group: 'edges',
+				data: { id: `${flow.id}-out`, source: flow.id, target: targetId, type: 'pipe' },
+			});
 		}
 
 		// Hydrate existing parameters
