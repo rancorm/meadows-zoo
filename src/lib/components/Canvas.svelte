@@ -60,6 +60,13 @@
 					},
 				},
 				{
+					selector: 'node[type="parameter"]:selected',
+					style: {
+						'border-width': 3,
+						'border-color': '#dc2626',
+					},
+				},
+				{
 					selector: 'node.flow-source',
 					style: {
 						'border-width': 3,
