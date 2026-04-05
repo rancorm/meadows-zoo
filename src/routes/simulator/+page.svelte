@@ -152,7 +152,7 @@
 			});
 			cy.add({
 				group: 'edges',
-				data: { id: `${flow.id}-out`, source: flow.id, target: targetId, type: 'pipe' },
+				data: { id: `${flow.id}-out`, source: flow.id, target: targetId, type: 'pipe-out' },
 			});
 		}
 
@@ -269,7 +269,7 @@
 		});
 		cy.add({
 			group: 'edges',
-			data: { id: `${id}-out`, source: id, target: targetId, type: 'pipe' },
+			data: { id: `${id}-out`, source: id, target: targetId, type: 'pipe-out' },
 		});
 
 		cy.$(':selected').unselect();
@@ -361,7 +361,7 @@
 	}
 
 	function resolveCloudInfo(instance: Core, cloudId: string): { flowId: string; side: 'source' | 'target'; label: string } | null {
-		const edges = instance.getElementById(cloudId).connectedEdges('[type="pipe"]');
+		const edges = instance.getElementById(cloudId).connectedEdges('[type="pipe"],[type="pipe-out"]');
 		if (edges.length === 0) return null;
 		const edge = edges[0];
 		const edgeId = edge.id() as string;
