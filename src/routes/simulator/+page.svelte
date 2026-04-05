@@ -31,7 +31,7 @@
 			const nodeType = evt.target.data('type');
 
 			if (mode === 'add-flow') {
-				if (nodeType === 'valve') return;
+				if (nodeType === 'valve' || nodeType === 'parameter') return;
 				if (!flowSource) {
 					flowSource = nodeId;
 					evt.target.addClass('flow-source');
@@ -53,7 +53,28 @@
 		cy.on('tap', (evt) => {
 			if (evt.target === cy) {
 				if (mode === 'add-flow') {
-					resetMode();
+					const pos = evt.position;
+					if (!flowSource) {
+						// First click on empty canvas: create a cloud as source
+						const cloudId = `cloud-${uuid4()}`;
+						instance.add({
+							group: 'nodes',
+							data: { id: cloudId, type: 'cloud' },
+							position: { x: pos.x, y: pos.y },
+						});
+						flowSource = cloudId;
+					} else {
+						// Second click on empty canvas: create a cloud as target
+						const cloudId = `cloud-${uuid4()}`;
+						instance.add({
+							group: 'nodes',
+							data: { id: cloudId, type: 'cloud' },
+							position: { x: pos.x, y: pos.y },
+						});
+						createFlow(flowSource, cloudId);
+						resetMode();
+					}
+					return;
 				}
 				instance.$('edge.highlighted').removeClass('highlighted');
 				selectedId = null;
@@ -205,9 +226,18 @@
 	function createFlow(sourceId: string, targetId: string) {
 		if (!cy) return;
 
+		const isCloudSource = sourceId.startsWith('cloud-');
+		const isCloudTarget = targetId.startsWith('cloud-');
+
 		const id = uuid4();
 		const flowNum = Object.keys($system.flows).length + 1;
-		const flow = { id, name: `Flow ${flowNum}`, source: sourceId, target: targetId, rateExpression: '0' };
+		const flow = {
+			id,
+			name: `Flow ${flowNum}`,
+			source: isCloudSource ? undefined : sourceId,
+			target: isCloudTarget ? undefined : targetId,
+			rateExpression: '0',
+		};
 
 		system.update((s) => ({
 			...s,
