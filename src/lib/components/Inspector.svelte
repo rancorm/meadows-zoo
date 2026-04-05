@@ -378,11 +378,6 @@
 		font-size: 1rem;
 	}
 
-	.placeholder {
-		color: #999;
-		font-size: 0.9rem;
-	}
-
 	.field {
 		margin-bottom: 0.75rem;
 	}
