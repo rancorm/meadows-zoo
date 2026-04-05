@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { system } from '$lib/stores';
+	import { evaluateRate } from '$lib/utils/rateEvaluator';
 	import { tick } from 'svelte';
 
 	interface CloudInfo {
@@ -175,6 +176,10 @@
 				value={stock.units ?? ''}
 				oninput={(e) => updateStock('units', e.currentTarget.value || undefined)}
 			/>
+		</div>
+		<div class="field">
+			<span class="field-label">Value</span>
+			<span class="readonly">{stock.initialValue}{stock.units ? ` ${stock.units}` : ''}</span>
 		</div>
 		<button class="delete-btn" onclick={ondelete}>Delete</button>
 	{:else if flow}

@@ -11,6 +11,14 @@
 	let stocks = $derived(Object.values($system.stocks));
 	let flows = $derived(Object.values($system.flows));
 	let auxiliaries = $derived(Object.values($system.auxiliaries));
+	let flowValues = $derived(
+		Object.fromEntries(
+			flows.map((flow) => [
+				flow.id,
+				evaluateRate(flow.rateExpression, $system.parameters, $system.stocks, {}, $system.auxiliaries),
+			])
+		)
+	);
 	let auxiliaryValues = $derived(
 		Object.fromEntries(
 			auxiliaries.map((aux) => [
@@ -46,7 +54,7 @@
 					<li>
 						<button class="row" onclick={() => onselect?.(flow.id)}>
 							<span class="item-name">{flow.label ?? flow.name}</span>
-							<span class="item-value">{flow.rateExpression}</span>
+							<span class="item-value">{flowValues[flow.id]}</span>
 						</button>
 					</li>
 				{/each}
