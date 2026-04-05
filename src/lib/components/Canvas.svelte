@@ -57,6 +57,7 @@
 						'text-margin-x': 6,
 						'text-max-width': '80px',
 						'color': '#333',
+						'text-events': 'yes',
 					},
 				},
 				{
