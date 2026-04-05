@@ -27,17 +27,19 @@ Systems modeling software based on principles from the book 'Thinking in Systems
 Project makes use of the following add-ons:
 
 - cytoscape
+- mathjs
 - zod
 - uuid
 
 ## Features
 
 - Simplistic easy to use UI elements
-- Stocks, flows, feedback loops, parameters, values, etc.
+- Stocks, flows, feedback loops, parameters, etc.
 - Reinforcing (growth/decline) & balancing (stabilizing forces) loops
 - Time stepping and delays for a lag between cause and effect
 - Sliders for parameters (e.g., growth rate)
 - Animated flow changes
+- Auxiliary computed values
 
 ## Architecture
 
