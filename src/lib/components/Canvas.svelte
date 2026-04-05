@@ -2,6 +2,8 @@
 	import { onMount } from 'svelte';
 	import cytoscape from 'cytoscape';
 	import type { Core } from 'cytoscape';
+	import valveIcon from '$lib/assets/valve.svg';
+	import valveSelectedIcon from '$lib/assets/valve-selected.svg';
 
 	let container: HTMLDivElement;
 	let cy: Core | undefined = $state(undefined);
@@ -97,22 +99,24 @@
 				{
 					selector: 'node[type="valve"]',
 					style: {
-						'shape': 'diamond',
-						'background-color': '#fff',
-						'border-width': 2,
-						'border-color': '#000',
+						'shape': 'rectangle',
+						'background-opacity': 0,
+						'background-image': valveIcon,
+						'background-fit': 'contain',
+						'border-width': 0,
 						'width': 55,
-						'height': 55,
-						'font-size': '11px',
-						'text-max-width': '40px',
+						'height': 52,
+						'font-size': '14px',
+						'text-valign': 'bottom',
+						'text-margin-y': -2,
+						'text-max-width': '80px',
 						'color': '#333',
 					},
 				},
 				{
 					selector: 'node[type="valve"]:selected',
 					style: {
-						'border-width': 3,
-						'border-color': '#dc2626',
+						'background-image': valveSelectedIcon,
 					},
 				},
 				{
