@@ -12,6 +12,7 @@
 
 	let cy: Core | undefined = $state(undefined);
 	let selectedId: string | null = $state(null);
+	let selectedCloud: { flowId: string; side: 'source' | 'target'; label: string } | null = $state(null);
 	let mode: 'select' | 'add-flow' = $state('select');
 	let flowSource: string | null = $state(null);
 
@@ -44,6 +45,11 @@
 
 			selectedId = nodeId;
 			instance.$('edge.highlighted').removeClass('highlighted');
+			if (nodeType === 'cloud') {
+				selectedCloud = resolveCloudInfo(instance, nodeId);
+			} else {
+				selectedCloud = null;
+			}
 			if (nodeType === 'valve') {
 				instance.getElementById(`${nodeId}-in`).addClass('highlighted');
 				instance.getElementById(`${nodeId}-out`).addClass('highlighted');
@@ -78,6 +84,7 @@
 				}
 				instance.$('edge.highlighted').removeClass('highlighted');
 				selectedId = null;
+				selectedCloud = null;
 			}
 		});
 
@@ -119,14 +126,14 @@
 			if (!hasSource) {
 				cy.add({
 					group: 'nodes',
-					data: { id: sourceId, type: 'cloud' },
+					data: { id: sourceId, type: 'cloud', label: flow.sourceCloudLabel ?? '' },
 					position: { x: position.x - 120, y: position.y },
 				});
 			}
 			if (!hasTarget) {
 				cy.add({
 					group: 'nodes',
-					data: { id: targetId, type: 'cloud' },
+					data: { id: targetId, type: 'cloud', label: flow.targetCloudLabel ?? '' },
 					position: { x: position.x + 120, y: position.y },
 				});
 			}
@@ -353,6 +360,41 @@
 		syncInfluenceEdges();
 	}
 
+	function resolveCloudInfo(instance: Core, cloudId: string): { flowId: string; side: 'source' | 'target'; label: string } | null {
+		const edges = instance.getElementById(cloudId).connectedEdges('[type="pipe"]');
+		if (edges.length === 0) return null;
+		const edge = edges[0];
+		const edgeId = edge.id() as string;
+		const isSource = edge.source().id() === cloudId;
+		// Edge IDs are `{flowId}-in` (source→valve) or `{flowId}-out` (valve→target)
+		const flowId = edgeId.replace(/-in$|-out$/, '');
+		const side = isSource ? 'source' : 'target';
+		const flow = $system.flows[flowId];
+		const label = side === 'source' ? flow?.sourceCloudLabel ?? '' : flow?.targetCloudLabel ?? '';
+		return { flowId, side, label };
+	}
+
+	function handleCloudLabelChange(flowId: string, side: 'source' | 'target', label: string) {
+		if (!cy) return;
+		const field = side === 'source' ? 'sourceCloudLabel' : 'targetCloudLabel';
+		system.update((s) => ({
+			...s,
+			flows: {
+				...s.flows,
+				[flowId]: { ...s.flows[flowId], [field]: label || undefined },
+			},
+		}));
+		// Update the cytoscape cloud node label
+		const cloudId = side === 'source' ? `${flowId}-cloud-src` : `${flowId}-cloud-tgt`;
+		let node = cy.getElementById(cloudId);
+		// For interactively created clouds, find via edges
+		if (node.length === 0 && selectedId) {
+			node = cy.getElementById(selectedId);
+		}
+		node.data('label', label);
+		selectedCloud = { flowId, side, label };
+	}
+
 	function deleteSelected() {
 		if (!cy || !selectedId) return;
 		const id = selectedId;
@@ -419,7 +461,7 @@
 			<ParametersPanel onselect={(id) => { selectedId = id; cy?.$(':selected').unselect(); cy?.getElementById(id).select(); }} />
 				<StatePanel onselect={(id) => { selectedId = id; cy?.$(':selected').unselect(); cy?.getElementById(id).select(); }} />
 		</div>
-		<Inspector {selectedId} onnamechange={handleNameChange} onlabelchange={handleLabelChange} onlabelposchange={handleLabelPosChange} onratechange={handleRateChange} ondelete={deleteSelected} />
+		<Inspector {selectedId} cloud={selectedCloud} onnamechange={handleNameChange} onlabelchange={handleLabelChange} onlabelposchange={handleLabelPosChange} onratechange={handleRateChange} oncloudlabelchange={handleCloudLabelChange} ondelete={deleteSelected} />
 	</div>
 </div>
 

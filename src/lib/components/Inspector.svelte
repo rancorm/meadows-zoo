@@ -2,16 +2,24 @@
 	import { system } from '$lib/stores';
 	import { tick } from 'svelte';
 
+	interface CloudInfo {
+		flowId: string;
+		side: 'source' | 'target';
+		label: string;
+	}
+
 	interface Props {
 		selectedId: string | null;
+		cloud?: CloudInfo | null;
 		onnamechange?: (id: string, name: string) => void;
 		onlabelchange?: (id: string, label: string) => void;
 		onlabelposchange?: (id: string, position: string) => void;
 		onratechange?: (id: string, rateExpression: string) => void;
+		oncloudlabelchange?: (flowId: string, side: 'source' | 'target', label: string) => void;
 		ondelete?: () => void;
 	}
 
-	let { selectedId, onnamechange, onlabelchange, onlabelposchange, onratechange, ondelete }: Props = $props();
+	let { selectedId, cloud, onnamechange, onlabelchange, onlabelposchange, onratechange, oncloudlabelchange, ondelete }: Props = $props();
 
 	let labelInput: HTMLInputElement | undefined = $state(undefined);
 	let prevSelectedId: string | null = $state(null);
@@ -175,6 +183,17 @@
 		<div class="field">
 			<span class="field-label">Target</span>
 			<span class="readonly">{flowTargetName}</span>
+		</div>
+		<button class="delete-btn" onclick={ondelete}>Delete</button>
+	{:else if cloud}
+		<div class="field">
+			<label for="cloud-label">Label</label>
+			<input
+				id="cloud-label"
+				bind:this={labelInput}
+				value={cloud.label}
+				oninput={(e) => oncloudlabelchange?.(cloud.flowId, cloud.side, e.currentTarget.value)}
+			/>
 		</div>
 		<button class="delete-btn" onclick={ondelete}>Delete</button>
 	{:else if parameter}
