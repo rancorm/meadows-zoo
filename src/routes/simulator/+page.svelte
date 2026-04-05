@@ -136,6 +136,9 @@
 				data: { id: flow.id, label: flow.label ?? flow.name, type: 'valve' },
 				position,
 			});
+			if (flow.labelPosition && flow.labelPosition !== 'bottom') {
+				applyLabelPosition(flow.id, flow.labelPosition);
+			}
 			cy.add({
 				group: 'edges',
 				data: { id: `${flow.id}-in`, source: sourceId, target: flow.id, type: 'pipe' },
@@ -234,6 +237,7 @@
 		const flow = {
 			id,
 			name: `Flow ${flowNum}`,
+			labelPosition: 'bottom' as const,
 			source: isCloudSource ? undefined : sourceId,
 			target: isCloudTarget ? undefined : targetId,
 			rateExpression: '0',
@@ -328,6 +332,23 @@
 		cy?.getElementById(id).data('label', label);
 	}
 
+	function applyLabelPosition(id: string, pos: string) {
+		if (!cy) return;
+		const node = cy.getElementById(id);
+		const posMap: Record<string, Record<string, any>> = {
+			bottom: { 'text-valign': 'bottom', 'text-halign': 'center', 'text-margin-y': -2, 'text-margin-x': 0 },
+			top: { 'text-valign': 'top', 'text-halign': 'center', 'text-margin-y': 2, 'text-margin-x': 0 },
+			left: { 'text-valign': 'center', 'text-halign': 'left', 'text-margin-x': -6, 'text-margin-y': 0 },
+			right: { 'text-valign': 'center', 'text-halign': 'right', 'text-margin-x': 6, 'text-margin-y': 0 },
+		};
+		const styles = posMap[pos] ?? posMap.bottom;
+		node.style(styles);
+	}
+
+	function handleLabelPosChange(id: string, position: string) {
+		applyLabelPosition(id, position);
+	}
+
 	function handleRateChange(_id: string, _rateExpression: string) {
 		syncInfluenceEdges();
 	}
@@ -398,7 +419,7 @@
 			<ParametersPanel onselect={(id) => { selectedId = id; cy?.$(':selected').unselect(); cy?.getElementById(id).select(); }} />
 				<StatePanel onselect={(id) => { selectedId = id; cy?.$(':selected').unselect(); cy?.getElementById(id).select(); }} />
 		</div>
-		<Inspector {selectedId} onnamechange={handleNameChange} onlabelchange={handleLabelChange} onratechange={handleRateChange} ondelete={deleteSelected} />
+		<Inspector {selectedId} onnamechange={handleNameChange} onlabelchange={handleLabelChange} onlabelposchange={handleLabelPosChange} onratechange={handleRateChange} ondelete={deleteSelected} />
 	</div>
 </div>
 

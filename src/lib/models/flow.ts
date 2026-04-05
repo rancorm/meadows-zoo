@@ -8,6 +8,7 @@ export const FlowSchema = z.object({
 	source: z.string().uuid().optional(),
 	target: z.string().uuid().optional(),
 
+	labelPosition: z.enum(['top', 'bottom', 'left', 'right']).default('bottom'),
 	rateExpression: z.string().default('0'),
 	x: z.number().finite().optional(),
 	y: z.number().finite().optional(),

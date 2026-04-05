@@ -6,11 +6,12 @@
 		selectedId: string | null;
 		onnamechange?: (id: string, name: string) => void;
 		onlabelchange?: (id: string, label: string) => void;
+		onlabelposchange?: (id: string, position: string) => void;
 		onratechange?: (id: string, rateExpression: string) => void;
 		ondelete?: () => void;
 	}
 
-	let { selectedId, onnamechange, onlabelchange, onratechange, ondelete }: Props = $props();
+	let { selectedId, onnamechange, onlabelchange, onlabelposchange, onratechange, ondelete }: Props = $props();
 
 	let labelInput: HTMLInputElement | undefined = $state(undefined);
 	let prevSelectedId: string | null = $state(null);
@@ -81,6 +82,9 @@
 		if (field === 'label') {
 			onlabelchange?.(selectedId, value);
 		}
+		if (field === 'labelPosition') {
+			onlabelposchange?.(selectedId, value);
+		}
 		if (field === 'rateExpression') {
 			onratechange?.(selectedId, value);
 		}
@@ -142,6 +146,19 @@
 				value={flow.name}
 				oninput={(e) => updateFlow('name', e.currentTarget.value)}
 			/>
+		</div>
+		<div class="field">
+			<label for="flow-label-pos">Label Position</label>
+			<select
+				id="flow-label-pos"
+				value={flow.labelPosition ?? 'bottom'}
+				onchange={(e) => updateFlow('labelPosition', e.currentTarget.value)}
+			>
+				<option value="top">Top</option>
+				<option value="bottom">Bottom</option>
+				<option value="left">Left</option>
+				<option value="right">Right</option>
+			</select>
 		</div>
 		<div class="field">
 			<label for="flow-rate">Rate</label>
