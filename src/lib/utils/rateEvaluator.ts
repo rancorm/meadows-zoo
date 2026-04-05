@@ -1,14 +1,16 @@
 import { evaluate } from 'mathjs';
+import type { Auxiliary } from '$lib/models/auxiliary';
 import type { Parameter } from '$lib/models/parameter';
 import type { Stock } from '$lib/models/stock';
 
 /**
- * Build a scope object mapping parameter and stock names to their current values.
+ * Build a scope object mapping parameter, stock, and auxiliary names to their current values.
  */
 export function buildScope(
 	parameters: Record<string, Parameter>,
 	stocks: Record<string, Stock>,
 	stockValues: Record<string, number>,
+	auxiliaries: Record<string, Auxiliary> = {},
 ): Record<string, number> {
 	const scope: Record<string, number> = {};
 	for (const param of Object.values(parameters)) {
@@ -16,6 +18,15 @@ export function buildScope(
 	}
 	for (const [id, stock] of Object.entries(stocks)) {
 		scope[stock.name] = stockValues[id] ?? stock.initialValue;
+	}
+	// Evaluate auxiliaries using the current scope (single pass)
+	for (const aux of Object.values(auxiliaries)) {
+		try {
+			const result = evaluate(aux.expression, { ...scope });
+			scope[aux.name] = typeof result === 'number' && isFinite(result) ? result : 0;
+		} catch {
+			scope[aux.name] = 0;
+		}
 	}
 	return scope;
 }
@@ -29,10 +40,11 @@ export function evaluateRate(
 	parameters: Record<string, Parameter>,
 	stocks: Record<string, Stock>,
 	stockValues: Record<string, number> = {},
+	auxiliaries: Record<string, Auxiliary> = {},
 ): number {
 	if (!expr.trim()) return 0;
 	try {
-		const scope = buildScope(parameters, stocks, stockValues);
+		const scope = buildScope(parameters, stocks, stockValues, auxiliaries);
 		const result = evaluate(expr, scope);
 		if (typeof result === 'number' && isFinite(result)) {
 			return result;

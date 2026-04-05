@@ -28,7 +28,8 @@
 	let stock = $derived(selectedId ? $system.stocks[selectedId] ?? null : null);
 	let flow = $derived(selectedId && !stock ? $system.flows[selectedId] ?? null : null);
 	let parameter = $derived(selectedId && !stock && !flow ? $system.parameters[selectedId] ?? null : null);
-	let loop = $derived(selectedId && !stock && !flow && !parameter ? $system.loops[selectedId] ?? null : null);
+	let auxiliary = $derived(selectedId && !stock && !flow && !parameter ? $system.auxiliaries[selectedId] ?? null : null);
+	let loop = $derived(selectedId && !stock && !flow && !parameter && !auxiliary ? $system.loops[selectedId] ?? null : null);
 
 	// Resolve source/target stock names for flow display
 	let flowSourceName = $derived(flow?.source ? $system.stocks[flow.source]?.name ?? '?' : '?');
@@ -114,6 +115,26 @@
 		}
 		if (field === 'label') {
 			onlabelchange?.(selectedId, value);
+		}
+	}
+
+	function updateAuxiliary(field: string, value: string | number | undefined) {
+		if (!selectedId) return;
+		system.update((s) => ({
+			...s,
+			auxiliaries: {
+				...s.auxiliaries,
+				[selectedId]: { ...s.auxiliaries[selectedId], [field]: value },
+			},
+		}));
+		if (field === 'name' && typeof value === 'string') {
+			onnamechange?.(selectedId, value);
+		}
+		if (field === 'label' && typeof value === 'string') {
+			onlabelchange?.(selectedId, value);
+		}
+		if (field === 'expression' && typeof value === 'string') {
+			onratechange?.(selectedId, value);
 		}
 	}
 </script>
@@ -212,6 +233,41 @@
 				bind:this={labelInput}
 				value={cloud.label}
 				oninput={(e) => oncloudlabelchange?.(cloud.flowId, cloud.side, e.currentTarget.value)}
+			/>
+		</div>
+		<button class="delete-btn" onclick={ondelete}>Delete</button>
+	{:else if auxiliary}
+		<div class="field">
+			<label for="aux-label">Label</label>
+			<input
+				id="aux-label"
+				bind:this={labelInput}
+				value={auxiliary.label ?? auxiliary.name}
+				oninput={(e) => updateAuxiliary('label', e.currentTarget.value)}
+			/>
+		</div>
+		<div class="field">
+			<label for="aux-name">Name</label>
+			<input
+				id="aux-name"
+				value={auxiliary.name}
+				oninput={(e) => updateAuxiliary('name', e.currentTarget.value)}
+			/>
+		</div>
+		<div class="field">
+			<label for="aux-expression">Expression</label>
+			<input
+				id="aux-expression"
+				value={auxiliary.expression}
+				oninput={(e) => updateAuxiliary('expression', e.currentTarget.value)}
+			/>
+		</div>
+		<div class="field">
+			<label for="aux-units">Units</label>
+			<input
+				id="aux-units"
+				value={auxiliary.units ?? ''}
+				oninput={(e) => updateAuxiliary('units', e.currentTarget.value || undefined)}
 			/>
 		</div>
 		<button class="delete-btn" onclick={ondelete}>Delete</button>

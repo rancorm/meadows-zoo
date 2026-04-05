@@ -6,7 +6,7 @@
 	import StatePanel from '$lib/components/StatePanel.svelte';
 	import { system } from '$lib/stores';
 	import { v4 as uuid4 } from 'uuid';
-	import { findReferencedParameters, findReferencedStocks } from '$lib/utils/rateParser';
+	import { findReferencedParameters, findReferencedStocks, findReferencedAuxiliaries } from '$lib/utils/rateParser';
 	import type { Core } from 'cytoscape';
 	import type { System } from '$lib/models/system';
 
@@ -32,7 +32,7 @@
 			const nodeType = evt.target.data('type');
 
 			if (mode === 'add-flow') {
-				if (nodeType === 'valve' || nodeType === 'parameter' || nodeType === 'loop') return;
+				if (nodeType === 'valve' || nodeType === 'parameter' || nodeType === 'auxiliary' || nodeType === 'loop') return;
 				if (!flowSource) {
 					flowSource = nodeId;
 					evt.target.addClass('flow-source');
@@ -170,6 +170,20 @@
 			cy.add(opts);
 		}
 
+		// Hydrate existing auxiliaries
+		const auxs = Object.values($system.auxiliaries);
+		for (const aux of auxs) {
+			const opts: any = {
+				group: 'nodes',
+				data: { id: aux.id, label: aux.label ?? aux.name, type: 'auxiliary' },
+			};
+			if (aux.x != null && aux.y != null) {
+				opts.position = { x: aux.x, y: aux.y };
+				hasPositions = true;
+			}
+			cy.add(opts);
+		}
+
 		// Hydrate existing loops
 		const loops = Object.values($system.loops);
 		for (const loop of loops) {
@@ -201,6 +215,8 @@
 					return { ...s, flows: { ...s.flows, [id]: { ...s.flows[id], x: pos.x, y: pos.y } } };
 				} else if (s.parameters[id]) {
 					return { ...s, parameters: { ...s.parameters, [id]: { ...s.parameters[id], x: pos.x, y: pos.y } } };
+				} else if (s.auxiliaries[id]) {
+					return { ...s, auxiliaries: { ...s.auxiliaries, [id]: { ...s.auxiliaries[id], x: pos.x, y: pos.y } } };
 				} else if (s.loops[id]) {
 					return { ...s, loops: { ...s.loops, [id]: { ...s.loops[id], x: pos.x, y: pos.y } } };
 				}
@@ -322,6 +338,34 @@
 		selectedId = id;
 	}
 
+	function handleAddAuxiliary() {
+		if (!cy) return;
+		resetMode();
+
+		const id = uuid4();
+		const auxNum = Object.keys($system.auxiliaries).length + 1;
+		const aux = { id, name: `Aux ${auxNum}`, expression: '0' };
+
+		system.update((s) => ({
+			...s,
+			auxiliaries: { ...s.auxiliaries, [id]: aux },
+		}));
+
+		const extent = cy.extent();
+		const x = (extent.x1 + extent.x2) / 2 + (Math.random() - 0.5) * 100;
+		const y = (extent.y1 + extent.y2) / 2 + (Math.random() - 0.5) * 100;
+
+		cy.add({
+			group: 'nodes',
+			data: { id, label: aux.name, type: 'auxiliary' },
+			position: { x, y },
+		});
+
+		cy.$(':selected').unselect();
+		cy.getElementById(id).select();
+		selectedId = id;
+	}
+
 	function handleAddLoop() {
 		if (!cy) return;
 		resetMode();
@@ -386,12 +430,65 @@
 					},
 				});
 			}
+			const auxIds = findReferencedAuxiliaries(flow.rateExpression, sys.auxiliaries);
+			for (const auxId of auxIds) {
+				cy.add({
+					group: 'edges',
+					data: {
+						id: `inf-${auxId}-${flowId}`,
+						source: auxId,
+						target: flowId,
+						type: 'influence',
+					},
+				});
+			}
+		}
+
+		// Draw influence edges into auxiliaries (from params, stocks, other auxiliaries)
+		for (const [auxId, aux] of Object.entries(sys.auxiliaries)) {
+			if (!aux.expression) continue;
+			const paramIds = findReferencedParameters(aux.expression, sys.parameters);
+			for (const paramId of paramIds) {
+				cy.add({
+					group: 'edges',
+					data: {
+						id: `inf-${paramId}-${auxId}`,
+						source: paramId,
+						target: auxId,
+						type: 'influence',
+					},
+				});
+			}
+			const stockIds = findReferencedStocks(aux.expression, sys.stocks);
+			for (const stockId of stockIds) {
+				cy.add({
+					group: 'edges',
+					data: {
+						id: `inf-${stockId}-${auxId}`,
+						source: stockId,
+						target: auxId,
+						type: 'influence',
+					},
+				});
+			}
+			const otherAuxIds = findReferencedAuxiliaries(aux.expression, sys.auxiliaries).filter(id => id !== auxId);
+			for (const otherAuxId of otherAuxIds) {
+				cy.add({
+					group: 'edges',
+					data: {
+						id: `inf-${otherAuxId}-${auxId}`,
+						source: otherAuxId,
+						target: auxId,
+						type: 'influence',
+					},
+				});
+			}
 		}
 	}
 
 	function handleNameChange(id: string, _name: string) {
-		// If a parameter or stock was renamed, influence arrows may need updating
-		if ($system.parameters[id] || $system.stocks[id]) {
+		// If a parameter, stock, or auxiliary was renamed, influence arrows may need updating
+		if ($system.parameters[id] || $system.stocks[id] || $system.auxiliaries[id]) {
 			syncInfluenceEdges();
 		}
 	}
@@ -488,6 +585,11 @@
 				const { [id]: _, ...parameters } = s.parameters;
 				return { ...s, parameters };
 			});
+		} else if (sys.auxiliaries[id]) {
+			system.update((s) => {
+				const { [id]: _, ...auxiliaries } = s.auxiliaries;
+				return { ...s, auxiliaries };
+			});
 		} else if (sys.loops[id]) {
 			system.update((s) => {
 				const { [id]: _, ...loops } = s.loops;
@@ -520,6 +622,7 @@
 		onaddstock={handleAddStock}
 		onaddflow={handleAddFlow}
 		onaddparameter={handleAddParameter}
+		onaddauxiliary={handleAddAuxiliary}
 		onaddloop={handleAddLoop}
 	/>
 	<div class="workspace">

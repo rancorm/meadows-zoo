@@ -1,3 +1,4 @@
+import type { Auxiliary } from '$lib/models/auxiliary';
 import type { Parameter } from '$lib/models/parameter';
 import type { Stock } from '$lib/models/stock';
 
@@ -40,4 +41,14 @@ export function findReferencedStocks(
 	stocks: Record<string, Stock>,
 ): string[] {
 	return findReferencedNames(expr, stocks);
+}
+
+/**
+ * Find which auxiliaries are referenced by name in a rate expression.
+ */
+export function findReferencedAuxiliaries(
+	expr: string,
+	auxiliaries: Record<string, Auxiliary>,
+): string[] {
+	return findReferencedNames(expr, auxiliaries);
 }

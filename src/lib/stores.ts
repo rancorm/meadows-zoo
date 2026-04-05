@@ -19,6 +19,7 @@ const defaultSystem: System = {
 	parameters: {},
 	flows: {},
 	loops: {},
+	auxiliaries: {},
 };
 
 function toSafeFilename(input: string) {
@@ -38,7 +39,7 @@ function loadSystem(): System {
 	const stored = localStorage.getItem('mz-system');
 	if (!stored) return defaultSystem;
 	const parsed = JSON.parse(stored);
-	return { ...defaultSystem, ...parsed, loops: parsed.loops ?? {} };
+	return { ...defaultSystem, ...parsed, loops: parsed.loops ?? {}, auxiliaries: parsed.auxiliaries ?? {} };
 }
 
 function saveSystem(): void {

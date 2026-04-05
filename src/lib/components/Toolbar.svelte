@@ -6,10 +6,11 @@
 		onaddstock?: () => void;
 		onaddflow?: () => void;
 		onaddparameter?: () => void;
+		onaddauxiliary?: () => void;
 		onaddloop?: () => void;
 	}
 
-	let { mode = 'select', onaddstock, onaddflow, onaddparameter, onaddloop }: Props = $props();
+	let { mode = 'select', onaddstock, onaddflow, onaddparameter, onaddauxiliary, onaddloop }: Props = $props();
 
 	function home() {
 		window.location.href = '/';
@@ -20,6 +21,7 @@
 	<button onclick={onaddstock}>Add Stock</button>
 	<button class:active={mode === 'add-flow'} onclick={onaddflow}>Add Flow</button>
 	<button onclick={onaddparameter}>Add Parameter</button>
+	<button onclick={onaddauxiliary}>Add Auxiliary</button>
 	<button onclick={onaddloop}>Add Loop</button>
 	<button onclick={home}>Home</button>
 	<button onclick={save}>Save</button>

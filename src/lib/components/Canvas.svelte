@@ -70,6 +70,31 @@
 					},
 				},
 				{
+					selector: 'node[type="auxiliary"]',
+					style: {
+						'background-color': '#fff',
+						'border-width': 2,
+						'border-color': '#8b5cf6',
+						'shape': 'ellipse',
+						'width': 30,
+						'height': 30,
+						'font-size': '12px',
+						'text-halign': 'right',
+						'text-valign': 'center',
+						'text-margin-x': 6,
+						'text-max-width': '80px',
+						'color': '#333',
+						'text-events': 'yes',
+					},
+				},
+				{
+					selector: 'node[type="auxiliary"]:selected',
+					style: {
+						'border-width': 3,
+						'border-color': '#dc2626',
+					},
+				},
+				{
 					selector: 'node[type="loop"]',
 					style: {
 						'shape': 'ellipse',
