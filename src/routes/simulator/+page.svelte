@@ -345,8 +345,8 @@
 		const posMap: Record<string, Record<string, any>> = {
 			bottom: { 'text-valign': 'bottom', 'text-halign': 'center', 'text-margin-y': -2, 'text-margin-x': 0 },
 			top: { 'text-valign': 'top', 'text-halign': 'center', 'text-margin-y': 2, 'text-margin-x': 0 },
-			left: { 'text-valign': 'center', 'text-halign': 'left', 'text-margin-x': -6, 'text-margin-y': 0 },
-			right: { 'text-valign': 'center', 'text-halign': 'right', 'text-margin-x': 6, 'text-margin-y': 0 },
+			left: { 'text-valign': 'center', 'text-halign': 'left', 'text-margin-x': -6, 'text-margin-y': -10 },
+			right: { 'text-valign': 'center', 'text-halign': 'right', 'text-margin-x': 6, 'text-margin-y': -10 },
 		};
 		const styles = posMap[pos] ?? posMap.bottom;
 		node.style(styles);
