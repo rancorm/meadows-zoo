@@ -6,7 +6,7 @@
 	import StatePanel from '$lib/components/StatePanel.svelte';
 	import { system } from '$lib/stores';
 	import { v4 as uuid4 } from 'uuid';
-	import { findReferencedParameters } from '$lib/utils/rateParser';
+	import { findReferencedParameters, findReferencedStocks } from '$lib/utils/rateParser';
 	import type { Core } from 'cytoscape';
 	import type { System } from '$lib/models/system';
 
@@ -361,7 +361,7 @@
 		cy.$('edge[type="influence"]').remove();
 
 		for (const [flowId, flow] of Object.entries(sys.flows)) {
-			if (!flow.source || !flow.rateExpression) continue;
+			if (!flow.rateExpression) continue;
 			const paramIds = findReferencedParameters(flow.rateExpression, sys.parameters);
 			for (const paramId of paramIds) {
 				cy.add({
@@ -374,12 +374,24 @@
 					},
 				});
 			}
+			const stockIds = findReferencedStocks(flow.rateExpression, sys.stocks);
+			for (const stockId of stockIds) {
+				cy.add({
+					group: 'edges',
+					data: {
+						id: `inf-${stockId}-${flowId}`,
+						source: stockId,
+						target: flowId,
+						type: 'influence',
+					},
+				});
+			}
 		}
 	}
 
 	function handleNameChange(id: string, _name: string) {
-		// If a parameter was renamed, influence arrows may need updating
-		if ($system.parameters[id]) {
+		// If a parameter or stock was renamed, influence arrows may need updating
+		if ($system.parameters[id] || $system.stocks[id]) {
 			syncInfluenceEdges();
 		}
 	}
