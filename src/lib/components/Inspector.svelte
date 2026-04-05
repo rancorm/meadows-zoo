@@ -241,6 +241,10 @@
 				oninput={(e) => system.update((s) => ({ ...s, name: e.currentTarget.value }))}
 			/>
 		</div>
+		<div class="field">
+			<span class="field-label">Version</span>
+			<span class="readonly">{$system.version}</span>
+		</div>
 	{/if}
 </aside>
 
