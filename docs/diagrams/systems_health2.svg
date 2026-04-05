@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:xl="http://www.w3.org/1999/xlink" version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="-99 -13 608 426" width="608" height="426">
+  <defs>
+    <marker orient="auto" overflow="visible" markerUnits="strokeWidth" id="FilledArrow_Marker" stroke-linejoin="miter" stroke-miterlimit="10" viewBox="-1 -2 5 4" markerWidth="5" markerHeight="4" color="#a5a5a5">
+      <g>
+        <path d="M 2.6666667 0 L 0 -1 L 0 1 Z" fill="currentColor" stroke="currentColor" stroke-width="1"/>
+      </g>
+    </marker>
+    <font-face font-family="Arial" font-size="40" panose-1="2 0 5 3 0 0 0 2 0 4" units-per-em="1000" underline-position="-100" underline-thickness="50" slope="0" x-height="517" cap-height="714" ascent="951.9958" descent="-212.99744" font-weight="400">
+      <font-face-src>
+        <font-face-name name="Arial"/>
+      </font-face-src>
+    </font-face>
+    <font-face font-family="Arial" font-size="16" panose-1="2 0 5 3 0 0 0 2 0 4" units-per-em="1000" underline-position="-100" underline-thickness="50" slope="0" x-height="517" cap-height="714" ascent="951.9958" descent="-212.99744" font-weight="400">
+      <font-face-src>
+        <font-face-name name="Arial"/>
+      </font-face-src>
+    </font-face>
+    <marker orient="auto" overflow="visible" markerUnits="strokeWidth" id="FilledArrow_Marker_2" stroke-linejoin="miter" stroke-miterlimit="10" viewBox="-1 -4 10 8" markerWidth="10" markerHeight="8" color="black">
+      <g>
+        <path d="M 8 0 L 0 -3 L 0 3 Z" fill="currentColor" stroke="currentColor" stroke-width="1"/>
+      </g>
+    </marker>
+    <marker orient="auto" overflow="visible" markerUnits="strokeWidth" id="FilledArrow_Marker_3" stroke-linejoin="miter" stroke-miterlimit="10" viewBox="-1 -4 10 8" markerWidth="10" markerHeight="8" color="#ff2600">
+      <g>
+        <path d="M 8 0 L 0 -3 L 0 3 Z" fill="currentColor" stroke="currentColor" stroke-width="1"/>
+      </g>
+    </marker>
+    <font-face font-family="Arial" font-size="16" panose-1="2 0 8 3 0 0 0 9 0 4" units-per-em="1000" underline-position="-100" underline-thickness="50" slope="0" x-height="517" cap-height="714" ascent="975.0061" descent="-216.99524" font-weight="700">
+      <font-face-src>
+        <font-face-name name="Arial-Bold"/>
+      </font-face-src>
+    </font-face>
+    <font-face font-family="Arial" font-size="16" panose-1="2 0 8 3 0 0 0 9 0 4" units-per-em="1000" underline-position="-100" underline-thickness="50" slope="937.5" x-height="517" cap-height="714" ascent="975.0061" descent="-216.99524" font-style="italic" font-weight="700">
+      <font-face-src>
+        <font-face-name name="Arial-BoldItalic"/>
+      </font-face-src>
+    </font-face>
+    <marker orient="auto" overflow="visible" markerUnits="strokeWidth" id="FilledArrow_Marker_4" stroke-linejoin="miter" stroke-miterlimit="10" viewBox="-1 -4 10 8" markerWidth="10" markerHeight="8" color="black">
+      <g>
+        <path d="M 8 0 L 0 -3 L 0 3 Z" fill="currentColor" stroke="currentColor" stroke-width="1"/>
+      </g>
+    </marker>
+    <marker orient="auto" overflow="visible" markerUnits="strokeWidth" id="FilledArrow_Marker_5" stroke-linejoin="miter" stroke-miterlimit="10" viewBox="-1 -4 10 8" markerWidth="10" markerHeight="8" color="#ff2600">
+      <g>
+        <path d="M 8 0 L 0 -3 L 0 3 Z" fill="currentColor" stroke="currentColor" stroke-width="1"/>
+      </g>
+    </marker>
+  </defs>
+  <metadata> Produced by OmniGraffle 7.7.1 
+    <dc:date>2018-07-07 16:04:47 +0000</dc:date>
+  </metadata>
+  <g id="Canvas_1" fill-opacity="1" stroke-dasharray="none" stroke="none" stroke-opacity="1" fill="none">
+    <title></title>
+    <g id="Canvas_1: Layer 1">
+      <title></title>
+      <g id="Line_30">
+        <line x1="-29.799292" y1="171.5" x2="99.6" y2="171.5" marker-end="url(#FilledArrow_Marker)" stroke="#a5a5a5" stroke-linecap="round" stroke-linejoin="round" stroke-width="6"/>
+      </g>
+      <g id="Line_29">
+        <line x1="285.5" y1="171.5" x2="415.6648" y2="171.5" marker-end="url(#FilledArrow_Marker)" stroke="#a5a5a5" stroke-linecap="round" stroke-linejoin="round" stroke-width="6"/>
+      </g>
+      <g id="Graphic_28">
+        <rect x="124.5" y="122.125" width="161" height="98.75" fill="white"/>
+        <rect x="124.5" y="122.125" width="161" height="98.75" stroke="black" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
+        <text transform="translate(129.5 147.44)" fill="black">
+          <tspan font-family="Arial" font-size="40" font-weight="400" fill="black" x="17.72" y="38">Health</tspan>
+        </text>
+      </g>
+      <g id="Graphic_27">
+        <path d="M -88.98299 174.7763 C -100.78125 171.5 -96.0764 143.91885 -77.25554 148.625 C -75.50938 139.45121 -53.62325 140.94022 -53.76633 148.625 C -40.04306 138.79607 -22.50554 158.39476 -34.26876 168.2237 C -20.15348 172.989 -34.44688 198.6639 -46.03125 194.375 C -46.95835 201.5236 -67.66772 204.0252 -69.48542 194.375 C -81.21214 204.68095 -105.66422 188.83498 -88.98299 174.7763 Z" fill="white"/>
+        <path d="M -88.98299 174.7763 C -100.78125 171.5 -96.0764 143.91885 -77.25554 148.625 C -75.50938 139.45121 -53.62325 140.94022 -53.76633 148.625 C -40.04306 138.79607 -22.50554 158.39476 -34.26876 168.2237 C -20.15348 172.989 -34.44688 198.6639 -46.03125 194.375 C -46.95835 201.5236 -67.66772 204.0252 -69.48542 194.375 C -81.21214 204.68095 -105.66422 188.83498 -88.98299 174.7763 Z" stroke="black" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
+      </g>
+      <g id="Graphic_26">
+        <path d="M 445.017 174.7763 C 433.21875 171.5 437.9236 143.91885 456.74446 148.625 C 458.4906 139.45121 480.37675 140.94022 480.23367 148.625 C 493.95694 138.79607 511.49446 158.39476 499.73124 168.2237 C 513.8465 172.989 499.5531 198.6639 487.96875 194.375 C 487.04165 201.5236 466.3323 204.0252 464.5146 194.375 C 452.78786 204.68095 428.3358 188.83498 445.017 174.7763 Z" fill="white"/>
+        <path d="M 445.017 174.7763 C 433.21875 171.5 437.9236 143.91885 456.74446 148.625 C 458.4906 139.45121 480.37675 140.94022 480.23367 148.625 C 493.95694 138.79607 511.49446 158.39476 499.73124 168.2237 C 513.8465 172.989 499.5531 198.6639 487.96875 194.375 C 487.04165 201.5236 466.3323 204.0252 464.5146 194.375 C 452.78786 204.68095 428.3358 188.83498 445.017 174.7763 Z" stroke="black" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
+      </g>
+      <g id="Graphic_25">
+        <text transform="translate(-3 189.776)" fill="black">
+          <tspan font-family="Arial" font-size="16" font-weight="400" fill="black" x=".052" y="15">Health Regen</tspan>
+        </text>
+      </g>
+      <g id="Graphic_24">
+        <text transform="translate(307 189.776)" fill="black">
+          <tspan font-family="Arial" font-size="16" font-weight="400" fill="black" x=".444" y="15">Damage Taken</tspan>
+        </text>
+      </g>
+      <g id="Line_23">
+        <path d="M 65.5 258 C 65.5 258 65.5 258 65.5 258 C 54.72101 250.15453 49.685597 236.18097 47.3616 223.8018" marker-end="url(#FilledArrow_Marker_2)" stroke="black" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
+      </g>
+      <g id="Line_22">
+        <path d="M 349.91694 214 C 331.52623 238.02706 289.36617 285.06904 225 311 C 183.3424 327.78244 141.55664 332.02667 108.89788 331.79536" marker-end="url(#FilledArrow_Marker_2)" stroke="black" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
+      </g>
+      <g id="Graphic_21">
+        <text transform="translate(70.5 245.052)" fill="black">
+          <tspan font-family="Arial" font-size="16" font-weight="400" fill="black" x="10.636" y="15">Max health in</tspan>
+          <tspan font-family="Arial" font-size="16" font-weight="400" fill="black" x=".108" y="33.448">current segment</tspan>
+        </text>
+      </g>
+      <g id="Graphic_20">
+        <text transform="translate(-1 307.052)" fill="black">
+          <tspan font-family="Arial" font-size="16" font-weight="400" fill="black" x="3.052" y="15">Regen delay</tspan>
+          <tspan font-family="Arial" font-size="16" font-weight="400" fill="black" x=".084" y="33.448">after damage</tspan>
+        </text>
+      </g>
+      <g id="Graphic_19">
+        <text transform="translate(52.5 46.052)" fill="#ff2600">
+          <tspan font-family="Arial" font-size="16" font-weight="400" fill="#ff2600" x=".236" y="15">Regen increase</tspan>
+          <tspan font-family="Arial" font-size="16" font-weight="400" fill="#ff2600" x="1.26" y="33.448">in last segment</tspan>
+        </text>
+      </g>
+      <g id="Graphic_18">
+        <text transform="translate(253.5 46.052)" fill="#ff2600">
+          <tspan font-family="Arial" font-size="16" font-weight="400" fill="#ff2600" x="3.004" y="15">One-shot</tspan>
+          <tspan font-family="Arial" font-size="16" font-weight="400" fill="#ff2600" x=".196" y="33.448">protection</tspan>
+        </text>
+      </g>
+      <g id="Graphic_17">
+        <text transform="translate(308.5 271.328)" fill="#ff2600">
+          <tspan font-family="Arial" font-size="16" font-weight="400" fill="#ff2600" x="18.664" y="15">First shot</tspan>
+          <tspan font-family="Arial" font-size="16" font-weight="400" fill="#ff2600" x=".408" y="33.448">from offscreen</tspan>
+          <tspan font-family="Arial" font-size="16" font-weight="400" fill="#ff2600" x=".448" y="51.895996">always misses</tspan>
+        </text>
+      </g>
+      <g id="Line_16">
+        <line x1="360.5" y1="266" x2="360.5" y2="223.9" marker-end="url(#FilledArrow_Marker_3)" stroke="#ff2600" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
+      </g>
+      <g id="Graphic_15">
+        <text transform="translate(141.5 -7.947998)" fill="#ff2600">
+          <tspan font-family="Arial" font-size="16" font-weight="400" fill="#ff2600" x=".068" y="15">Last segment has</tspan>
+          <tspan font-family="Arial" font-size="16" font-weight="400" fill="#ff2600" x="21.26" y="33.448">more health</tspan>
+        </text>
+      </g>
+      <g id="Graphic_14">
+        <text transform="translate(306 1.276001)" fill="#ff2600">
+          <tspan font-family="Arial" font-size="16" font-weight="400" fill="#ff2600" x=".256" y="15">Perceived Health</tspan>
+        </text>
+      </g>
+      <g id="Line_13">
+        <line x1="205" y1="122.125" x2="205" y2="43.9" marker-end="url(#FilledArrow_Marker_3)" stroke="#ff2600" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
+      </g>
+      <g id="Line_12">
+        <line x1="273.5" y1="10.5" x2="291.1" y2="10.5" marker-end="url(#FilledArrow_Marker_3)" stroke="#ff2600" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
+      </g>
+      <g id="Graphic_11">
+        <text transform="translate(-11.5 369.0359)" fill="black">
+          <tspan font-family="Arial" font-size="16" font-weight="700" fill="black" x=".348" y="16">Figure 3: Player health model in </tspan>
+          <tspan font-family="Arial" font-size="16" font-style="italic" font-weight="700" fill="black" y="16">Assassin’s Creed Origins</tspan>
+          <tspan font-family="Arial" font-size="16" font-weight="700" fill="black" x="88.692" y="35.46411">including </tspan>
+          <tspan font-family="Arial" font-size="16" font-weight="700" fill="#ff2600" y="35.46411">“safety belt mechanics”</tspan>
+        </text>
+      </g>
+      <g id="Group_8">
+        <title>Valve</title>
+        <g id="Graphic_10">
+          <path d="M 62.76435 162.27734 L 62.76435 164.99805 L 57.23564 164.99805 C 57.22499 164.9754 57.19738 164.91953 57.15518 164.83438 C 57.03369 164.50469 56.869216 164.1625 56.663324 163.82383 C 56.057876 162.83008 55.259946 162.14531 54.6119 161.97969 C 54.32436 161.87227 54.02302 161.80156 53.751256 161.80625 L 52.51354 158.09766 L 38.486857 158.09766 L 36.99552 162.05781 C 36.99552 162.05781 36.95371 162.04102 36.87956 162.02734 C 36.87167 162.02578 36.86378 162.025 36.855893 162.02344 C 36.818817 162.01758 36.775824 162.01328 36.72455 162.01133 C 36.671695 162.00898 36.61766 162.01094 36.561255 162.01797 C 36.517473 162.02227 36.47093 162.02852 36.421627 162.03828 C 36.41571 162.03984 36.410583 162.04023 36.404667 162.0418 C 36.30448 162.0621 36.193647 162.09531 36.072163 162.1457 C 35.406367 162.25586 34.552034 162.9625 33.91148 164.0129 C 33.786053 164.21875 33.677585 164.42656 33.583317 164.63164 C 33.385313 164.7754 33.16404 164.9039 32.91476 164.99844 L 28.236044 164.99844 L 28.236044 162.27734 L 23 162.27734 L 23 179.62617 L 28.236044 179.62617 L 28.236044 176.84844 L 33.10803 176.84844 C 35.10818 181.04297 39.9139 184 45.527807 184 C 51.141714 184 55.947436 181.04297 57.947585 176.84805 L 62.763956 176.84805 L 62.763956 179.62578 L 68 179.62578 L 68 162.27734 Z" fill="black"/>
+        </g>
+        <g id="Graphic_9">
+          <path d="M 60.96102 134 C 58.59879 134 52.66973 135.48086 50.183646 137.55625 C 49.22282 135.9875 47.48812 134.93555 45.500197 134.93555 C 43.47362 134.93555 41.708947 136.02773 40.76074 137.64727 C 38.34092 135.52422 32.278546 134 29.8816 134 C 26.855543 134 24.40259 136.4293 24.40259 139.42617 C 24.40259 142.42305 26.855937 144.85273 29.881996 144.85273 C 32.105786 144.85273 37.48619 143.53984 40.184084 141.6543 C 40.61046 143.3793 41.86869 144.77773 43.51267 145.41445 L 43.51267 147.72148 L 38.99488 147.72148 C 38.56732 147.72148 38.22101 148.125 38.22101 148.62383 L 38.22101 150.84883 C 38.22101 151.34687 38.56732 151.75117 38.99488 151.75117 L 41.149646 151.75117 C 40.863685 151.75117 40.632944 152.15469 40.632944 152.65352 L 40.632944 154.87852 C 40.632944 155.37656 40.863685 155.78086 41.149646 155.78086 L 49.85075 155.78086 C 50.136315 155.78086 50.36745 155.37695 50.36745 154.87852 L 50.36745 152.65352 C 50.36745 152.15508 50.136315 151.75117 49.85075 151.75117 L 52.03036 151.75117 C 52.457923 151.75117 52.804626 151.34727 52.804626 150.84883 L 52.804626 148.62383 C 52.804626 148.12539 52.457923 147.72148 52.03036 147.72148 L 47.76343 147.72148 L 47.76343 145.30195 C 49.24333 144.63398 50.36942 143.33281 50.79225 141.74727 C 53.531164 143.58281 58.77391 144.85234 60.96102 144.85234 C 63.986686 144.85234 66.44003 142.42266 66.44003 139.42578 C 66.44003 136.4289 63.986686 134 60.96102 134 Z" fill="black"/>
+        </g>
+      </g>
+      <g id="Group_5">
+        <title>Valve</title>
+        <g id="Graphic_7">
+          <path d="M 377.76435 162.27734 L 377.76435 164.99805 L 372.23564 164.99805 C 372.225 164.9754 372.1974 164.91953 372.15518 164.83438 C 372.0337 164.50469 371.8692 164.1625 371.66332 163.82383 C 371.05788 162.83008 370.25995 162.14531 369.6119 161.97969 C 369.32436 161.87227 369.023 161.80156 368.75126 161.80625 L 367.51354 158.09766 L 353.48686 158.09766 L 351.99552 162.05781 C 351.99552 162.05781 351.9537 162.04102 351.87956 162.02734 C 351.87167 162.02578 351.8638 162.025 351.8559 162.02344 C 351.8188 162.01758 351.77582 162.01328 351.72455 162.01133 C 351.6717 162.00898 351.61766 162.01094 351.56125 162.01797 C 351.51747 162.02227 351.47093 162.02852 351.42163 162.03828 C 351.4157 162.03984 351.4106 162.04023 351.40467 162.0418 C 351.3045 162.0621 351.19365 162.09531 351.07216 162.1457 C 350.40637 162.25586 349.55203 162.9625 348.9115 164.0129 C 348.78605 164.21875 348.6776 164.42656 348.5833 164.63164 C 348.3853 164.7754 348.16404 164.9039 347.91476 164.99844 L 343.23604 164.99844 L 343.23604 162.27734 L 338 162.27734 L 338 179.62617 L 343.23604 179.62617 L 343.23604 176.84844 L 348.10803 176.84844 C 350.10818 181.04297 354.9139 184 360.5278 184 C 366.1417 184 370.94744 181.04297 372.9476 176.84805 L 377.76396 176.84805 L 377.76396 179.62578 L 383 179.62578 L 383 162.27734 Z" fill="black"/>
+        </g>
+        <g id="Graphic_6">
+          <path d="M 375.961 134 C 373.5988 134 367.66973 135.48086 365.18365 137.55625 C 364.2228 135.9875 362.4881 134.93555 360.5002 134.93555 C 358.47362 134.93555 356.70895 136.02773 355.76074 137.64727 C 353.3409 135.52422 347.27855 134 344.8816 134 C 341.85554 134 339.4026 136.4293 339.4026 139.42617 C 339.4026 142.42305 341.85594 144.85273 344.882 144.85273 C 347.1058 144.85273 352.4862 143.53984 355.1841 141.6543 C 355.61046 143.3793 356.8687 144.77773 358.51267 145.41445 L 358.51267 147.72148 L 353.9949 147.72148 C 353.5673 147.72148 353.221 148.125 353.221 148.62383 L 353.221 150.84883 C 353.221 151.34687 353.5673 151.75117 353.9949 151.75117 L 356.14965 151.75117 C 355.8637 151.75117 355.63294 152.15469 355.63294 152.65352 L 355.63294 154.87852 C 355.63294 155.37656 355.8637 155.78086 356.14965 155.78086 L 364.85075 155.78086 C 365.1363 155.78086 365.36745 155.37695 365.36745 154.87852 L 365.36745 152.65352 C 365.36745 152.15508 365.1363 151.75117 364.85075 151.75117 L 367.03036 151.75117 C 367.45792 151.75117 367.80463 151.34727 367.80463 150.84883 L 367.80463 148.62383 C 367.80463 148.12539 367.45792 147.72148 367.03036 147.72148 L 362.76343 147.72148 L 362.76343 145.30195 C 364.24333 144.63398 365.36942 143.33281 365.79225 141.74727 C 368.53116 143.58281 373.7739 144.85234 375.961 144.85234 C 378.9867 144.85234 381.44003 142.42266 381.44003 139.42578 C 381.44003 136.4289 378.9867 134 375.961 134 Z" fill="black"/>
+        </g>
+      </g>
+      <g id="Line_4">
+        <path d="M 196.6741 122.125 C 192.1973 105.1479 185.43844 87.2775 175.33568 74.73564" marker-end="url(#FilledArrow_Marker_3)" stroke="#ff2600" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
+      </g>
+      <g id="Line_3">
+        <path d="M 331.5 66.164184 C 337.08266 68.03987 342.4453 70.85648 347 75 C 360.69293 87.45676 362.76147 107.97394 362.64183 120.11642" marker-end="url(#FilledArrow_Marker_3)" stroke="#ff2600" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
+      </g>
+      <g id="Line_31">
+        <path d="M 219.102 220.875 C 219.76692 232.34743 217.91028 243.63493 211 252 C 208.3757 255.1768 205.17295 257.75002 201.57174 259.81963" marker-end="url(#FilledArrow_Marker_4)" stroke="black" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
+      </g>
+      <g id="Line_32">
+        <path d="M 18.727003 302 C 10.738507 292.36074 4.11167 280.12627 4 266 C 3.867387 249.22443 12.952052 233.47346 22.653957 221.4636" marker-end="url(#FilledArrow_Marker_4)" stroke="black" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
+      </g>
+      <g id="Line_34">
+        <path d="M 47.5 68 C 35.490317 80.4067 40.31061 104.39355 44.272146 117.64135" marker-end="url(#FilledArrow_Marker_5)" stroke="#ff2600" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
+      </g>
+      <g id="Line_35">
+        <path d="M 215.17995 122.125 C 219.73296 107.36351 226.13612 92.15806 235 81 C 236.87637 78.63798 238.79425 76.54388 240.7358 74.69028" marker-end="url(#FilledArrow_Marker_5)" stroke="#ff2600" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"/>
+      </g>
+    </g>
+  </g>
+</svg>
