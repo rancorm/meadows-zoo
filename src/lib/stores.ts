@@ -13,6 +13,7 @@ function randomName(): string {
 }
 
 const defaultSystem: System = {
+	version: '1.0',
 	name: randomName(),
 	stocks: {},
 	parameters: {},
