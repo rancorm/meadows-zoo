@@ -157,6 +157,6 @@
 	.canvas {
 		flex: 1;
 		min-height: 0;
-		background: #f8f9fa;
+		background: #e5e7eb;
 	}
 </style>
