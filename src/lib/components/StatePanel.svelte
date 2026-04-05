@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { system } from '$lib/stores';
+	import { evaluateRate } from '$lib/utils/rateEvaluator';
 
 	interface Props {
 		onselect?: (id: string) => void;
@@ -10,6 +11,14 @@
 	let stocks = $derived(Object.values($system.stocks));
 	let flows = $derived(Object.values($system.flows));
 	let auxiliaries = $derived(Object.values($system.auxiliaries));
+	let auxiliaryValues = $derived(
+		Object.fromEntries(
+			auxiliaries.map((aux) => [
+				aux.id,
+				evaluateRate(aux.expression, $system.parameters, $system.stocks, {}, $system.auxiliaries),
+			])
+		)
+	);
 	let hasItems = $derived(stocks.length > 0 || flows.length > 0 || auxiliaries.length > 0);
 </script>
 
@@ -52,7 +61,7 @@
 					<li>
 						<button class="row" onclick={() => onselect?.(aux.id)}>
 							<span class="item-name">{aux.label ?? aux.name}</span>
-							<span class="item-value">{aux.expression}</span>
+							<span class="item-value">{auxiliaryValues[aux.id]}{aux.units ? ` ${aux.units}` : ''}</span>
 						</button>
 					</li>
 				{/each}
