@@ -32,7 +32,7 @@
 			const nodeType = evt.target.data('type');
 
 			if (mode === 'add-flow') {
-				if (nodeType === 'valve' || nodeType === 'parameter') return;
+				if (nodeType === 'valve' || nodeType === 'parameter' || nodeType === 'loop') return;
 				if (!flowSource) {
 					flowSource = nodeId;
 					evt.target.addClass('flow-source');
@@ -170,6 +170,21 @@
 			cy.add(opts);
 		}
 
+		// Hydrate existing loops
+		const loops = Object.values($system.loops);
+		for (const loop of loops) {
+			const defaultLabel = loop.loopType === 'reinforcing' ? 'R' : 'B';
+			const opts: any = {
+				group: 'nodes',
+				data: { id: loop.id, label: loop.label ?? defaultLabel, type: 'loop', loopType: loop.loopType },
+			};
+			if (loop.x != null && loop.y != null) {
+				opts.position = { x: loop.x, y: loop.y };
+				hasPositions = true;
+			}
+			cy.add(opts);
+		}
+
 		if (!hasPositions && (stocks.length > 0 || params.length > 0)) {
 			cy.layout({ name: 'grid' }).run();
 		}
@@ -186,6 +201,8 @@
 					return { ...s, flows: { ...s.flows, [id]: { ...s.flows[id], x: pos.x, y: pos.y } } };
 				} else if (s.parameters[id]) {
 					return { ...s, parameters: { ...s.parameters, [id]: { ...s.parameters[id], x: pos.x, y: pos.y } } };
+				} else if (s.loops[id]) {
+					return { ...s, loops: { ...s.loops, [id]: { ...s.loops[id], x: pos.x, y: pos.y } } };
 				}
 				return s;
 			});
@@ -303,6 +320,38 @@
 		cy.$(':selected').unselect();
 		cy.getElementById(id).select();
 		selectedId = id;
+	}
+
+	function handleAddLoop() {
+		if (!cy) return;
+		resetMode();
+
+		const id = uuid4();
+		const loopNum = Object.keys($system.loops).length + 1;
+		const loop = { id, name: `Loop ${loopNum}`, loopType: 'reinforcing' as const };
+
+		system.update((s) => ({
+			...s,
+			loops: { ...s.loops, [id]: loop },
+		}));
+
+		const extent = cy.extent();
+		const x = (extent.x1 + extent.x2) / 2 + (Math.random() - 0.5) * 100;
+		const y = (extent.y1 + extent.y2) / 2 + (Math.random() - 0.5) * 100;
+
+		cy.add({
+			group: 'nodes',
+			data: { id, label: 'R', type: 'loop', loopType: 'reinforcing' },
+			position: { x, y },
+		});
+
+		cy.$(':selected').unselect();
+		cy.getElementById(id).select();
+		selectedId = id;
+	}
+
+	function handleLoopTypeChange(id: string, loopType: string) {
+		cy?.getElementById(id).data('loopType', loopType);
 	}
 
 	function syncInfluenceEdges() {
@@ -427,6 +476,11 @@
 				const { [id]: _, ...parameters } = s.parameters;
 				return { ...s, parameters };
 			});
+		} else if (sys.loops[id]) {
+			system.update((s) => {
+				const { [id]: _, ...loops } = s.loops;
+				return { ...s, loops };
+			});
 		}
 
 		cy.getElementById(id).remove();
@@ -454,6 +508,7 @@
 		onaddstock={handleAddStock}
 		onaddflow={handleAddFlow}
 		onaddparameter={handleAddParameter}
+		onaddloop={handleAddLoop}
 	/>
 	<div class="workspace">
 		<div class="canvas-area">
@@ -461,7 +516,7 @@
 			<ParametersPanel onselect={(id) => { selectedId = id; cy?.$(':selected').unselect(); cy?.getElementById(id).select(); }} />
 				<StatePanel onselect={(id) => { selectedId = id; cy?.$(':selected').unselect(); cy?.getElementById(id).select(); }} />
 		</div>
-		<Inspector {selectedId} cloud={selectedCloud} onnamechange={handleNameChange} onlabelchange={handleLabelChange} onlabelposchange={handleLabelPosChange} onratechange={handleRateChange} oncloudlabelchange={handleCloudLabelChange} ondelete={deleteSelected} />
+		<Inspector {selectedId} cloud={selectedCloud} onnamechange={handleNameChange} onlabelchange={handleLabelChange} onlabelposchange={handleLabelPosChange} onratechange={handleRateChange} oncloudlabelchange={handleCloudLabelChange} onlooptypechange={handleLoopTypeChange} ondelete={deleteSelected} />
 	</div>
 </div>
 

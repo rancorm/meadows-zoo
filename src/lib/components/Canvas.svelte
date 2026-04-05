@@ -70,6 +70,46 @@
 					},
 				},
 				{
+					selector: 'node[type="loop"]',
+					style: {
+						'shape': 'ellipse',
+						'width': 40,
+						'height': 40,
+						'border-width': 2,
+						'label': 'data(label)',
+						'font-size': '16px',
+						'font-weight': 'bold',
+						'text-valign': 'center',
+						'text-halign': 'center',
+						'text-max-width': '36px',
+					},
+				},
+				{
+					selector: 'node[type="loop"][loopType="reinforcing"]',
+					style: {
+						'background-color': '#2563eb',
+						'background-opacity': 0.15,
+						'border-color': '#2563eb',
+						'color': '#2563eb',
+					},
+				},
+				{
+					selector: 'node[type="loop"][loopType="balancing"]',
+					style: {
+						'background-color': '#dc2626',
+						'background-opacity': 0.15,
+						'border-color': '#dc2626',
+						'color': '#dc2626',
+					},
+				},
+				{
+					selector: 'node[type="loop"]:selected',
+					style: {
+						'border-width': 3,
+						'border-color': '#dc2626',
+					},
+				},
+				{
 					selector: 'node[type="cloud"]',
 					style: {
 						'shape': 'rectangle',

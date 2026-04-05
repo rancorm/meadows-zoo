@@ -16,10 +16,11 @@
 		onlabelposchange?: (id: string, position: string) => void;
 		onratechange?: (id: string, rateExpression: string) => void;
 		oncloudlabelchange?: (flowId: string, side: 'source' | 'target', label: string) => void;
+		onlooptypechange?: (id: string, loopType: string) => void;
 		ondelete?: () => void;
 	}
 
-	let { selectedId, cloud, onnamechange, onlabelchange, onlabelposchange, onratechange, oncloudlabelchange, ondelete }: Props = $props();
+	let { selectedId, cloud, onnamechange, onlabelchange, onlabelposchange, onratechange, oncloudlabelchange, onlooptypechange, ondelete }: Props = $props();
 
 	let labelInput: HTMLInputElement | undefined = $state(undefined);
 	let prevSelectedId: string | null = $state(null);
@@ -27,6 +28,7 @@
 	let stock = $derived(selectedId ? $system.stocks[selectedId] ?? null : null);
 	let flow = $derived(selectedId && !stock ? $system.flows[selectedId] ?? null : null);
 	let parameter = $derived(selectedId && !stock && !flow ? $system.parameters[selectedId] ?? null : null);
+	let loop = $derived(selectedId && !stock && !flow && !parameter ? $system.loops[selectedId] ?? null : null);
 
 	// Resolve source/target stock names for flow display
 	let flowSourceName = $derived(flow?.source ? $system.stocks[flow.source]?.name ?? '?' : '?');
@@ -95,6 +97,23 @@
 		}
 		if (field === 'rateExpression') {
 			onratechange?.(selectedId, value);
+		}
+	}
+
+	function updateLoop(field: string, value: string) {
+		if (!selectedId) return;
+		system.update((s) => ({
+			...s,
+			loops: {
+				...s.loops,
+				[selectedId]: { ...s.loops[selectedId], [field]: value },
+			},
+		}));
+		if (field === 'name') {
+			onnamechange?.(selectedId, value);
+		}
+		if (field === 'label') {
+			onlabelchange?.(selectedId, value);
 		}
 	}
 </script>
@@ -194,6 +213,42 @@
 				value={cloud.label}
 				oninput={(e) => oncloudlabelchange?.(cloud.flowId, cloud.side, e.currentTarget.value)}
 			/>
+		</div>
+		<button class="delete-btn" onclick={ondelete}>Delete</button>
+	{:else if loop}
+		<div class="field">
+			<label for="loop-label">Label</label>
+			<input
+				id="loop-label"
+				bind:this={labelInput}
+				value={loop.label ?? (loop.loopType === 'reinforcing' ? 'R' : 'B')}
+				oninput={(e) => updateLoop('label', e.currentTarget.value)}
+			/>
+		</div>
+		<div class="field">
+			<label for="loop-name">Name</label>
+			<input
+				id="loop-name"
+				value={loop.name}
+				oninput={(e) => updateLoop('name', e.currentTarget.value)}
+			/>
+		</div>
+		<div class="field">
+			<label for="loop-type">Type</label>
+			<select
+				id="loop-type"
+				value={loop.loopType}
+				onchange={(e) => {
+					const newType = e.currentTarget.value;
+					updateLoop('loopType', newType);
+					const newLabel = newType === 'reinforcing' ? 'R' : 'B';
+					updateLoop('label', newLabel);
+					onlooptypechange?.(selectedId!, newType);
+				}}
+			>
+				<option value="reinforcing">Reinforcing (R)</option>
+				<option value="balancing">Balancing (B)</option>
+			</select>
 		</div>
 		<button class="delete-btn" onclick={ondelete}>Delete</button>
 	{:else if parameter}
