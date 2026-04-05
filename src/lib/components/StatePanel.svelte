@@ -9,7 +9,8 @@
 
 	let stocks = $derived(Object.values($system.stocks));
 	let flows = $derived(Object.values($system.flows));
-	let hasItems = $derived(stocks.length > 0 || flows.length > 0);
+	let auxiliaries = $derived(Object.values($system.auxiliaries));
+	let hasItems = $derived(stocks.length > 0 || flows.length > 0 || auxiliaries.length > 0);
 </script>
 
 {#if hasItems}
@@ -37,6 +38,21 @@
 						<button class="row" onclick={() => onselect?.(flow.id)}>
 							<span class="item-name">{flow.label ?? flow.name}</span>
 							<span class="item-value">{flow.rateExpression}</span>
+						</button>
+					</li>
+				{/each}
+			</ul>
+		{/if}
+		{#if auxiliaries.length > 0}
+			{#if stocks.length > 0 || flows.length > 0}
+				<hr />
+			{/if}
+			<ul>
+				{#each auxiliaries as aux}
+					<li>
+						<button class="row" onclick={() => onselect?.(aux.id)}>
+							<span class="item-name">{aux.label ?? aux.name}</span>
+							<span class="item-value">{aux.expression}</span>
 						</button>
 					</li>
 				{/each}
