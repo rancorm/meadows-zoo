@@ -295,7 +295,7 @@
 
 		const id = uuid4();
 		const stockNum = Object.keys($system.stocks).length + 1;
-		const stock = { id, name: `Stock ${stockNum}`, initialValue: 0 };
+		const stock = { id, name: `stock${stockNum}`, initialValue: 0 };
 
 		system.update((s) => ({
 			...s,
@@ -338,7 +338,7 @@
 		const flowNum = Object.keys($system.flows).length + 1;
 		const flow = {
 			id,
-			name: `Flow ${flowNum}`,
+			name: `flow${flowNum}`,
 			labelPosition: 'bottom' as const,
 			source: isCloudSource ? undefined : sourceId,
 			target: isCloudTarget ? undefined : targetId,
@@ -378,7 +378,7 @@
 
 		const id = uuid4();
 		const paramNum = Object.keys($system.parameters).length + 1;
-		const param = { id, name: `Param ${paramNum}`, value: 0 };
+		const param = { id, name: `param${paramNum}`, value: 0 };
 
 		system.update((s) => ({
 			...s,
@@ -406,7 +406,7 @@
 
 		const id = uuid4();
 		const auxNum = Object.keys($system.auxiliaries).length + 1;
-		const aux = { id, name: `Aux ${auxNum}`, expression: '0' };
+		const aux = { id, name: `aux${auxNum}`, expression: '0' };
 
 		system.update((s) => ({
 			...s,
@@ -434,7 +434,7 @@
 
 		const id = uuid4();
 		const loopNum = Object.keys($system.loops).length + 1;
-		const loop = { id, name: `Loop ${loopNum}`, loopType: 'reinforcing' as const };
+		const loop = { id, name: `loop${loopNum}`, loopType: 'reinforcing' as const };
 
 		system.update((s) => ({
 			...s,
