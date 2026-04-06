@@ -6,8 +6,24 @@
 		const selected = input.files?.[0];
 		if (!selected) return;
 
-		const name = selected.name;
-		system.update((s) => ({ ...s, name }));
+		selected.text().then((text) => {
+			try {
+				const parsed = JSON.parse(text);
+				system.set({
+					version: parsed.version ?? '1.0',
+					name: parsed.name ?? selected.name.replace(/\.json$/, ''),
+					url: parsed.url,
+					updatedAt: parsed.updatedAt,
+					stocks: parsed.stocks ?? {},
+					parameters: parsed.parameters ?? {},
+					flows: parsed.flows ?? {},
+					loops: parsed.loops ?? {},
+					auxiliaries: parsed.auxiliaries ?? {},
+				});
+			} catch {
+				alert('Invalid system file.');
+			}
+		});
 	}
 
 	function openSim() {
@@ -34,6 +50,9 @@
 		<span>Stocks:</span> <span>{Object.keys($system.stocks).length}</span>
 		<span>Flows:</span> <span>{Object.keys($system.flows).length}</span>
 		<span>Parameters:</span> <span>{Object.keys($system.parameters).length}</span>
+		{#if $system.updatedAt}
+		<span>Updated:</span> <span>{new Date($system.updatedAt).toLocaleString()}</span>
+		{/if}
 	</div>
 	{/if}
 </div>
