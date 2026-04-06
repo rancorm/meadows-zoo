@@ -760,7 +760,10 @@
 			<ParametersPanel onselect={(id) => { selectedId = id; cy?.$(':selected').unselect(); cy?.getElementById(id).select(); }} />
 				<StatePanel stockValues={simState.stocks} onselect={(id) => { selectedId = id; cy?.$(':selected').unselect(); cy?.getElementById(id).select(); }} />
 		</div>
-		<Inspector {selectedId} stockValues={simState.stocks} cloud={selectedCloud} onnamechange={handleNameChange} onlabelchange={handleLabelChange} onlabelposchange={handleLabelPosChange} onratechange={handleRateChange} oncloudlabelchange={handleCloudLabelChange} onlooptypechange={handleLoopTypeChange} ondelete={deleteSelected} />
+		<div class="sidebar">
+			<Inspector {selectedId} stockValues={simState.stocks} cloud={selectedCloud} onnamechange={handleNameChange} onlabelchange={handleLabelChange} onlabelposchange={handleLabelPosChange} onratechange={handleRateChange} oncloudlabelchange={handleCloudLabelChange} onlooptypechange={handleLoopTypeChange} ondelete={deleteSelected} />
+			<div class="time-display">t = {simState.time.toFixed(1)}</div>
+		</div>
 	</div>
 </div>
 
@@ -782,5 +785,28 @@
 		flex: 1;
 		display: flex;
 		min-height: 0;
+	}
+
+	.sidebar {
+		display: flex;
+		flex-direction: column;
+		width: 280px;
+		border-left: 1px solid #ddd;
+	}
+
+	.sidebar :global(.inspector) {
+		flex: 1;
+		width: auto;
+		border-left: none;
+	}
+
+	.time-display {
+		padding: 1rem;
+		text-align: center;
+		font-size: 2rem;
+		font-variant-numeric: tabular-nums;
+		color: #333;
+		border-top: 1px solid #ddd;
+		background: #fff;
 	}
 </style>

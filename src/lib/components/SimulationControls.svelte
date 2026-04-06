@@ -36,7 +36,7 @@
 		/>
 		<span class="delay-label">{tickDelay}ms</span>
 	</div>
-	<span class="time-display">t = {time.toFixed(1)}</span>
+
 </div>
 
 <style>
@@ -128,9 +128,4 @@
 		min-width: 48px;
 	}
 
-	.time-display {
-		margin-left: auto;
-		color: #555;
-		font-variant-numeric: tabular-nums;
-	}
 </style>
