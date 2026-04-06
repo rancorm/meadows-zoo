@@ -762,7 +762,7 @@
 		</div>
 		<div class="sidebar">
 			<Inspector {selectedId} stockValues={simState.stocks} cloud={selectedCloud} onnamechange={handleNameChange} onlabelchange={handleLabelChange} onlabelposchange={handleLabelPosChange} onratechange={handleRateChange} oncloudlabelchange={handleCloudLabelChange} onlooptypechange={handleLoopTypeChange} ondelete={deleteSelected} />
-			<div class="time-display">t = {simState.time.toFixed(1)}</div>
+			<div class="time-display">t = {simState.time}</div>
 		</div>
 	</div>
 </div>
