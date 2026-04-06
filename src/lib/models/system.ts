@@ -8,6 +8,8 @@ import { AuxiliarySchema } from '$lib/models/auxiliary';
 export const SystemSchema = z.object({
 	version: z.string().default('1.0'),
 	name: z.string().min(1),
+	url: z.string().url().optional(),
+	updatedAt: z.string().datetime().optional(),
 	stocks: z.record(z.string().uuid(), StockSchema),
 	parameters: z.record(z.string().uuid(), ParameterSchema),
 	flows: z.record(z.string().uuid(), FlowSchema),

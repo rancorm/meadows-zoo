@@ -359,9 +359,25 @@
 			/>
 		</div>
 		<div class="field">
+			<label for="system-url">URL</label>
+			<input
+				id="system-url"
+				type="url"
+				value={$system.url ?? ''}
+				placeholder="https://..."
+				oninput={(e) => system.update((s) => ({ ...s, url: e.currentTarget.value || undefined }))}
+			/>
+		</div>
+		<div class="field">
 			<span class="field-label">Version</span>
 			<span class="readonly">{$system.version}</span>
 		</div>
+		{#if $system.updatedAt}
+			<div class="field">
+				<span class="field-label">Updated</span>
+				<span class="readonly">{new Date($system.updatedAt).toLocaleString()}</span>
+			</div>
+		{/if}
 	{/if}
 </aside>
 

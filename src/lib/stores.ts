@@ -43,7 +43,7 @@ function loadSystem(): System {
 }
 
 function saveSystem(): void {
-	const stored = loadSystem(),
+	const stored = { ...loadSystem(), updatedAt: new Date().toISOString() },
 		blob = new Blob([JSON.stringify(stored)], { type: 'text/json' }),
 		anchor = document.createElement('a');
 
