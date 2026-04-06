@@ -1,20 +1,82 @@
 <script lang="ts">
 	import Canvas from '$lib/components/Canvas.svelte';
 	import Toolbar from '$lib/components/Toolbar.svelte';
+	import SimulationControls from '$lib/components/SimulationControls.svelte';
 	import Inspector from '$lib/components/Inspector.svelte';
 	import ParametersPanel from '$lib/components/ParametersPanel.svelte';
 	import StatePanel from '$lib/components/StatePanel.svelte';
 	import { system } from '$lib/stores';
 	import { v4 as uuid4 } from 'uuid';
 	import { findReferencedParameters, findReferencedStocks, findReferencedAuxiliaries } from '$lib/utils/rateParser';
+	import { evaluateRate } from '$lib/utils/rateEvaluator';
+	import { initSimulation, tick as simTick } from '$lib/simulation/engine';
 	import type { Core } from 'cytoscape';
 	import type { System } from '$lib/models/system';
+	import type { SimulationState } from '$lib/models/simulation';
 
 	let cy: Core | undefined = $state(undefined);
 	let selectedId: string | null = $state(null);
 	let selectedCloud: { flowId: string; side: 'source' | 'target'; label: string } | null = $state(null);
 	let mode: 'select' | 'add-flow' = $state('select');
 	let flowSource: string | null = $state(null);
+
+	// Simulation state
+	let running = $state(false);
+	let tickDelay = $state(500);
+	let simState: SimulationState = $state(initSimulation($system));
+	let dashOffset = $state(0);
+
+	// Simulation loop
+	$effect(() => {
+		if (!running) return;
+		const id = setInterval(() => {
+			simState = simTick($system, simState, 1);
+			animateFlows();
+		}, tickDelay);
+		return () => clearInterval(id);
+	});
+
+	function resetSimulation() {
+		running = false;
+		simState = initSimulation($system);
+		dashOffset = 0;
+		resetFlowAnimation();
+	}
+
+	function animateFlows() {
+		if (!cy) return;
+		const sys = $system;
+		for (const flow of Object.values(sys.flows)) {
+			const rate = evaluateRate(flow.rateExpression, sys.parameters, sys.stocks, simState.stocks, sys.auxiliaries);
+			dashOffset += rate * 0.5;
+			const inEdge = cy.getElementById(`${flow.id}-in`);
+			const outEdge = cy.getElementById(`${flow.id}-out`);
+			if (inEdge.length) {
+				inEdge.style({
+					'line-style': 'dashed',
+					'line-dash-pattern': [8, 4],
+					'line-dash-offset': -dashOffset,
+				});
+			}
+			if (outEdge.length) {
+				outEdge.style({
+					'line-style': 'dashed',
+					'line-dash-pattern': [8, 4],
+					'line-dash-offset': -dashOffset,
+				});
+			}
+		}
+	}
+
+	function resetFlowAnimation() {
+		if (!cy) return;
+		const pipeEdges = cy.$('edge[type="pipe"], edge[type="pipe-out"]');
+		pipeEdges.style({
+			'line-style': 'solid',
+			'line-dash-pattern': [0, 0] as any,
+			'line-dash-offset': 0,
+		});
+	}
 
 	function resetMode() {
 		if (flowSource && cy) {
@@ -625,13 +687,21 @@
 		onaddauxiliary={handleAddAuxiliary}
 		onaddloop={handleAddLoop}
 	/>
+	<SimulationControls
+		{running}
+		time={simState.time}
+		{tickDelay}
+		ontoggle={() => { running = !running; if (!running) resetFlowAnimation(); }}
+		onreset={resetSimulation}
+		ondelaychange={(d) => { tickDelay = d; }}
+	/>
 	<div class="workspace">
 		<div class="canvas-area">
 			<Canvas onready={handleReady} />
 			<ParametersPanel onselect={(id) => { selectedId = id; cy?.$(':selected').unselect(); cy?.getElementById(id).select(); }} />
-				<StatePanel onselect={(id) => { selectedId = id; cy?.$(':selected').unselect(); cy?.getElementById(id).select(); }} />
+				<StatePanel stockValues={simState.stocks} onselect={(id) => { selectedId = id; cy?.$(':selected').unselect(); cy?.getElementById(id).select(); }} />
 		</div>
-		<Inspector {selectedId} cloud={selectedCloud} onnamechange={handleNameChange} onlabelchange={handleLabelChange} onlabelposchange={handleLabelPosChange} onratechange={handleRateChange} oncloudlabelchange={handleCloudLabelChange} onlooptypechange={handleLoopTypeChange} ondelete={deleteSelected} />
+		<Inspector {selectedId} stockValues={simState.stocks} cloud={selectedCloud} onnamechange={handleNameChange} onlabelchange={handleLabelChange} onlabelposchange={handleLabelPosChange} onratechange={handleRateChange} oncloudlabelchange={handleCloudLabelChange} onlooptypechange={handleLoopTypeChange} ondelete={deleteSelected} />
 	</div>
 </div>
 

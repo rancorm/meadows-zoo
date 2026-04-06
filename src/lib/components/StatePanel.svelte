@@ -3,10 +3,11 @@
 	import { evaluateRate } from '$lib/utils/rateEvaluator';
 
 	interface Props {
+		stockValues?: Record<string, number>;
 		onselect?: (id: string) => void;
 	}
 
-	let { onselect }: Props = $props();
+	let { stockValues = {}, onselect }: Props = $props();
 
 	let stocks = $derived(Object.values($system.stocks));
 	let flows = $derived(Object.values($system.flows));
@@ -15,7 +16,7 @@
 		Object.fromEntries(
 			flows.map((flow) => [
 				flow.id,
-				evaluateRate(flow.rateExpression, $system.parameters, $system.stocks, {}, $system.auxiliaries),
+				evaluateRate(flow.rateExpression, $system.parameters, $system.stocks, stockValues, $system.auxiliaries),
 			])
 		)
 	);
@@ -23,7 +24,7 @@
 		Object.fromEntries(
 			auxiliaries.map((aux) => [
 				aux.id,
-				evaluateRate(aux.expression, $system.parameters, $system.stocks, {}, $system.auxiliaries),
+				evaluateRate(aux.expression, $system.parameters, $system.stocks, stockValues, $system.auxiliaries),
 			])
 		)
 	);
@@ -39,7 +40,7 @@
 					<li>
 						<button class="row" onclick={() => onselect?.(stock.id)}>
 							<span class="item-name">{stock.label ?? stock.name}</span>
-							<span class="item-value">{stock.initialValue}{stock.units ? ` ${stock.units}` : ''}</span>
+							<span class="item-value">{(stockValues[stock.id] ?? stock.initialValue).toFixed(2)}{stock.units ? ` ${stock.units}` : ''}</span>
 						</button>
 					</li>
 				{/each}

@@ -11,6 +11,7 @@
 
 	interface Props {
 		selectedId: string | null;
+		stockValues?: Record<string, number>;
 		cloud?: CloudInfo | null;
 		onnamechange?: (id: string, name: string) => void;
 		onlabelchange?: (id: string, label: string) => void;
@@ -21,7 +22,7 @@
 		ondelete?: () => void;
 	}
 
-	let { selectedId, cloud, onnamechange, onlabelchange, onlabelposchange, onratechange, oncloudlabelchange, onlooptypechange, ondelete }: Props = $props();
+	let { selectedId, stockValues = {}, cloud, onnamechange, onlabelchange, onlabelposchange, onratechange, oncloudlabelchange, onlooptypechange, ondelete }: Props = $props();
 
 	let labelInput: HTMLInputElement | undefined = $state(undefined);
 	let prevSelectedId: string | null = $state(null);
@@ -179,7 +180,7 @@
 		</div>
 		<div class="field">
 			<span class="field-label">Value</span>
-			<span class="readonly">{stock.initialValue}{stock.units ? ` ${stock.units}` : ''}</span>
+			<span class="readonly">{(selectedId && stockValues[selectedId] !== undefined ? stockValues[selectedId] : stock.initialValue).toFixed(2)}{stock.units ? ` ${stock.units}` : ''}</span>
 		</div>
 		<button class="delete-btn" onclick={ondelete}>Delete</button>
 	{:else if flow}
