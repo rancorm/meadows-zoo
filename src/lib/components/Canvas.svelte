@@ -241,6 +241,12 @@
 					},
 				},
 				{
+					selector: 'edge[type="influence"][targetType="valve"][sourceType="parameter"]',
+					style: {
+						'control-point-distances': [20],
+					},
+				},
+				{
 					selector: 'edge[type="influence"][targetType="auxiliary"]',
 					style: {
 						'line-style': 'dashed',

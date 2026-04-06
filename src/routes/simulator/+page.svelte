@@ -492,6 +492,7 @@
 						target: flowId,
 						type: 'influence',
 						targetType: 'valve',
+						sourceType: 'parameter',
 					},
 				});
 			}
