@@ -12,9 +12,11 @@
 </script>
 
 <div class="sim-controls">
-	<button class="sim-btn" class:active={running} onclick={ontoggle}>
-		{running ? 'Pause' : 'Play'}
-	</button>
+	<label class="toggle">
+		<input type="checkbox" checked={running} onchange={ontoggle} />
+		<span class="track"></span>
+		<span class="toggle-label">{running ? 'Running' : 'Paused'}</span>
+	</label>
 	<button class="sim-btn" onclick={onreset}>Reset</button>
 	<div class="speed-control">
 		<label for="tick-delay">Speed</label>
@@ -43,18 +45,61 @@
 		font-size: 0.85rem;
 	}
 
+	.toggle {
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+		cursor: pointer;
+	}
+
+	.toggle input {
+		position: absolute;
+		opacity: 0;
+		width: 0;
+		height: 0;
+	}
+
+	.track {
+		position: relative;
+		width: 36px;
+		height: 20px;
+		background: #d1d5db;
+		border-radius: 10px;
+		transition: background 0.2s;
+	}
+
+	.track::after {
+		content: '';
+		position: absolute;
+		top: 2px;
+		left: 2px;
+		width: 16px;
+		height: 16px;
+		background: #fff;
+		border-radius: 50%;
+		transition: transform 0.2s;
+	}
+
+	.toggle input:checked + .track {
+		background: #16a34a;
+	}
+
+	.toggle input:checked + .track::after {
+		transform: translateX(16px);
+	}
+
+	.toggle-label {
+		font-size: 0.8rem;
+		color: #555;
+		min-width: 48px;
+	}
+
 	.sim-btn {
 		min-width: auto;
 		min-height: auto;
 		padding: 0.25rem 0.65rem;
 		font-size: 0.85rem;
 		cursor: pointer;
-	}
-
-	.sim-btn.active {
-		background: #16a34a;
-		color: #fff;
-		border-color: #15803d;
 	}
 
 	.speed-control {

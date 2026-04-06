@@ -23,8 +23,9 @@
 	<button onclick={onaddparameter}>Add Parameter</button>
 	<button onclick={onaddauxiliary}>Add Auxiliary</button>
 	<button onclick={onaddloop}>Add Loop</button>
-	<button onclick={home}>Home</button>
 	<button onclick={save}>Save</button>
+	<span class="spacer"></span>
+	<button onclick={home}>Home</button>
 </div>
 
 <style>
@@ -42,6 +43,10 @@
 		padding: 0.35rem 0.75rem;
 		font-size: 0.9rem;
 		cursor: pointer;
+	}
+
+	.spacer {
+		flex: 1;
 	}
 
 	.toolbar button.active {
