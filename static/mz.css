@@ -23,6 +23,16 @@ input {
 	font-weight: bold;
 }
 
+button.mz-link {
+	all: unset;
+	color: LinkText;
+	text-decoration: underline;
+	cursor: pointer;
+	min-width: unset;
+	min-height: unset;
+	font-size: inherit;
+}
+
 .mz-system-counts {
 	display: grid;
 	grid-template-columns: auto auto;

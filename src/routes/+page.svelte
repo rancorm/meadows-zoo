@@ -74,7 +74,7 @@
 	<h2>Samples</h2>
 	<ul>
 		{#each samples as sample}
-			<li><a href="#" onclick={(e) => { e.preventDefault(); openSample(sample.file); }}>{sample.name}</a> — {sample.description}</li>
+			<li><button class="mz-link" onclick={() => openSample(sample.file)}>{sample.name}</button> — {sample.description}</li>
 		{/each}
 	</ul>
 	{/if}
