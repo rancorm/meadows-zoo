@@ -698,6 +698,23 @@
 			event.preventDefault();
 			cy.fit(undefined, 50);
 		}
+		const panStep = 50;
+		if (event.key === 'ArrowUp' && cy) {
+			event.preventDefault();
+			cy.panBy({ x: 0, y: panStep });
+		}
+		if (event.key === 'ArrowDown' && cy) {
+			event.preventDefault();
+			cy.panBy({ x: 0, y: -panStep });
+		}
+		if (event.key === 'ArrowLeft' && cy) {
+			event.preventDefault();
+			cy.panBy({ x: panStep, y: 0 });
+		}
+		if (event.key === 'ArrowRight' && cy) {
+			event.preventDefault();
+			cy.panBy({ x: -panStep, y: 0 });
+		}
 	}
 </script>
 
