@@ -1,0 +1,17 @@
+{
+  "version": "1.0",
+  "name": "Population Growth",
+  "stocks": {
+    "s1": { "id": "s1", "name": "population", "label": "Population", "initialValue": 100, "units": "people", "x": 300, "y": 250 }
+  },
+  "parameters": {
+    "p1": { "id": "p1", "name": "birthRate", "label": "Birth Rate", "value": 0.03, "x": 150, "y": 100 },
+    "p2": { "id": "p2", "name": "deathRate", "label": "Death Rate", "value": 0.01, "x": 450, "y": 100 }
+  },
+  "flows": {
+    "f1": { "id": "f1", "name": "births", "label": "Births", "rateExpression": "birthRate * population", "target": "s1", "labelPosition": "top", "x": 150, "y": 250 },
+    "f2": { "id": "f2", "name": "deaths", "label": "Deaths", "rateExpression": "deathRate * population", "source": "s1", "labelPosition": "top", "x": 450, "y": 250 }
+  },
+  "loops": {},
+  "auxiliaries": {}
+}

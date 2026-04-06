@@ -1,0 +1,12 @@
+[
+  {
+    "name": "Population Growth",
+    "description": "Simple exponential growth with birth and death rates",
+    "file": "population-growth.json"
+  },
+  {
+    "name": "SIR Epidemic",
+    "description": "Susceptible-Infected-Recovered disease model",
+    "file": "sir-epidemic.json"
+  }
+]

@@ -1,5 +1,41 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { system } from '$lib/stores';
+
+	let samples: { name: string; description: string; file: string }[] = $state([]);
+
+	onMount(async () => {
+		try {
+			const res = await fetch('/samples/index.json');
+			samples = await res.json();
+		} catch {
+			// samples unavailable
+		}
+	});
+
+	function loadSystem(parsed: any, fallbackName: string) {
+		system.set({
+			version: parsed.version ?? '1.0',
+			name: parsed.name ?? fallbackName,
+			url: parsed.url,
+			updatedAt: parsed.updatedAt,
+			stocks: parsed.stocks ?? {},
+			parameters: parsed.parameters ?? {},
+			flows: parsed.flows ?? {},
+			loops: parsed.loops ?? {},
+			auxiliaries: parsed.auxiliaries ?? {},
+		});
+	}
+
+	async function openSample(file: string) {
+		try {
+			const res = await fetch(`/samples/${file}`);
+			const parsed = await res.json();
+			loadSystem(parsed, file.replace(/\.json$/, ''));
+		} catch {
+			alert('Failed to load sample.');
+		}
+	}
 
 	function openFile(event: Event) {
 		const input = event.target as HTMLInputElement;
@@ -9,17 +45,7 @@
 		selected.text().then((text) => {
 			try {
 				const parsed = JSON.parse(text);
-				system.set({
-					version: parsed.version ?? '1.0',
-					name: parsed.name ?? selected.name.replace(/\.json$/, ''),
-					url: parsed.url,
-					updatedAt: parsed.updatedAt,
-					stocks: parsed.stocks ?? {},
-					parameters: parsed.parameters ?? {},
-					flows: parsed.flows ?? {},
-					loops: parsed.loops ?? {},
-					auxiliaries: parsed.auxiliaries ?? {},
-				});
+				loadSystem(parsed, selected.name.replace(/\.json$/, ''));
 			} catch {
 				alert('Invalid system file.');
 			}
@@ -43,6 +69,15 @@
 		<button onclick={(e) => inputClick(e)}>Open System...</button>
 	</label>
 	<button onclick={openSim}>Simulator</button>
+
+	{#if samples.length > 0}
+	<h2>Samples</h2>
+	<ul>
+		{#each samples as sample}
+			<li><a href="#" onclick={(e) => { e.preventDefault(); openSample(sample.file); }}>{sample.name}</a> — {sample.description}</li>
+		{/each}
+	</ul>
+	{/if}
 
 	{#if $system.name != ''}
 	<p>System: <span class="mz-bold">{$system.name}</span></p>

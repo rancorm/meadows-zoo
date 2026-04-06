@@ -1,0 +1,19 @@
+{
+  "version": "1.0",
+  "name": "SIR Epidemic",
+  "stocks": {
+    "s1": { "id": "s1", "name": "susceptible", "label": "Susceptible", "initialValue": 990, "units": "people", "x": 150, "y": 250 },
+    "s2": { "id": "s2", "name": "infected", "label": "Infected", "initialValue": 10, "units": "people", "x": 400, "y": 250 },
+    "s3": { "id": "s3", "name": "recovered", "label": "Recovered", "initialValue": 0, "units": "people", "x": 650, "y": 250 }
+  },
+  "parameters": {
+    "p1": { "id": "p1", "name": "contactRate", "label": "Contact Rate", "value": 0.005, "x": 200, "y": 100 },
+    "p2": { "id": "p2", "name": "recoveryRate", "label": "Recovery Rate", "value": 0.1, "x": 500, "y": 100 }
+  },
+  "flows": {
+    "f1": { "id": "f1", "name": "infection", "label": "Infection", "rateExpression": "contactRate * susceptible * infected", "source": "s1", "target": "s2", "labelPosition": "top", "x": 275, "y": 250 },
+    "f2": { "id": "f2", "name": "recovery", "label": "Recovery", "rateExpression": "recoveryRate * infected", "source": "s2", "target": "s3", "labelPosition": "top", "x": 525, "y": 250 }
+  },
+  "loops": {},
+  "auxiliaries": {}
+}
