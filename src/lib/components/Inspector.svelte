@@ -32,6 +32,7 @@
 	let parameter = $derived(selectedId && !stock && !flow ? $system.parameters[selectedId] ?? null : null);
 	let auxiliary = $derived(selectedId && !stock && !flow && !parameter ? $system.auxiliaries[selectedId] ?? null : null);
 	let loop = $derived(selectedId && !stock && !flow && !parameter && !auxiliary ? $system.loops[selectedId] ?? null : null);
+	function valueColor(v: number): string { return Math.abs(v) < 0.005 ? '#dc2626' : '#4a90d9'; }
 
 	// Resolve source/target stock names for flow display
 	let flowSourceName = $derived(flow?.source ? $system.stocks[flow.source]?.name ?? '?' : '?');
@@ -180,7 +181,7 @@
 		</div>
 		<div class="field">
 			<span class="field-label">Value</span>
-			<span class="readonly">{(selectedId && stockValues[selectedId] !== undefined ? stockValues[selectedId] : stock.initialValue).toFixed(2)}{stock.units ? ` ${stock.units}` : ''}</span>
+			<span class="readonly" style:color={valueColor(selectedId && stockValues[selectedId] !== undefined ? stockValues[selectedId] : stock.initialValue)}>{(selectedId && stockValues[selectedId] !== undefined ? stockValues[selectedId] : stock.initialValue).toFixed(2)}{stock.units ? ` ${stock.units}` : ''}</span>
 		</div>
 		<button class="delete-btn" onclick={ondelete}>Delete</button>
 	{:else if flow}
@@ -418,6 +419,7 @@
 		font-size: 0.9rem;
 		color: #333;
 	}
+
 
 	.delete-btn {
 		margin-top: 0.5rem;
