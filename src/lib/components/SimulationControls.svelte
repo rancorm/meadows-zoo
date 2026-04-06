@@ -3,12 +3,15 @@
 		running: boolean;
 		time: number;
 		tickDelay: number;
+		canStepBack: boolean;
 		ontoggle?: () => void;
 		onreset?: () => void;
+		onstepback?: () => void;
+		onstepforward?: () => void;
 		ondelaychange?: (delay: number) => void;
 	}
 
-	let { running, time, tickDelay, ontoggle, onreset, ondelaychange }: Props = $props();
+	let { running, time, tickDelay, canStepBack, ontoggle, onreset, onstepback, onstepforward, ondelaychange }: Props = $props();
 </script>
 
 <div class="sim-controls">
@@ -17,6 +20,8 @@
 		<span class="track"></span>
 		<span class="toggle-label">{running ? 'Running' : 'Paused'}</span>
 	</label>
+	<button class="sim-btn" onclick={onstepback} disabled={running || !canStepBack} title="Step back">&larr;</button>
+	<button class="sim-btn" onclick={onstepforward} disabled={running} title="Step forward">&rarr;</button>
 	<button class="sim-btn" onclick={onreset}>Reset</button>
 	<div class="speed-control">
 		<label for="tick-delay">Speed</label>

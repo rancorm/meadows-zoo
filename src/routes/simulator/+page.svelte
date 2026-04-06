@@ -24,12 +24,14 @@
 	let running = $state(false);
 	let tickDelay = $state(500);
 	let simState: SimulationState = $state(initSimulation($system));
+	let simHistory: SimulationState[] = $state([]);
 	let dashOffset = $state(0);
 
 	// Simulation loop
 	$effect(() => {
 		if (!running) return;
 		const id = setInterval(() => {
+			simHistory = [...simHistory, simState];
 			simState = simTick($system, simState, 1);
 			animateFlows();
 		}, tickDelay);
@@ -39,8 +41,20 @@
 	function resetSimulation() {
 		running = false;
 		simState = initSimulation($system);
+		simHistory = [];
 		dashOffset = 0;
 		resetFlowAnimation();
+	}
+
+	function stepForward() {
+		simHistory = [...simHistory, simState];
+		simState = simTick($system, simState, 1);
+	}
+
+	function stepBack() {
+		if (simHistory.length === 0) return;
+		simState = simHistory[simHistory.length - 1];
+		simHistory = simHistory.slice(0, -1);
 	}
 
 	function animateFlows() {
@@ -733,8 +747,11 @@
 		{running}
 		time={simState.time}
 		{tickDelay}
+		canStepBack={simHistory.length > 0}
 		ontoggle={() => { running = !running; if (!running) resetFlowAnimation(); }}
 		onreset={resetSimulation}
+		onstepback={stepBack}
+		onstepforward={stepForward}
 		ondelaychange={(d) => { tickDelay = d; }}
 	/>
 	<div class="workspace">
