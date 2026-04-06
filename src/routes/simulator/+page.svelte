@@ -665,13 +665,32 @@
 	}
 
 	function handleKeydown(event: KeyboardEvent) {
+		const inInput = document.activeElement?.tagName === 'INPUT' || document.activeElement?.tagName === 'SELECT';
+
 		if (event.key === 'Escape' && mode === 'add-flow') {
 			resetMode();
 		}
-		if ((event.key === 'Delete' || event.key === 'Backspace') && selectedId) {
-			if (document.activeElement?.tagName !== 'INPUT') {
-				deleteSelected();
-			}
+		if ((event.key === 'Delete' || event.key === 'Backspace') && selectedId && !inInput) {
+			deleteSelected();
+		}
+		if (inInput) return;
+
+		if (event.key === ' ') {
+			event.preventDefault();
+			running = !running;
+			if (!running) resetFlowAnimation();
+		}
+		if ((event.key === '=' || event.key === '+') && cy) {
+			event.preventDefault();
+			cy.zoom({ level: cy.zoom() * 1.2, renderedPosition: { x: cy.width() / 2, y: cy.height() / 2 } });
+		}
+		if (event.key === '-' && cy) {
+			event.preventDefault();
+			cy.zoom({ level: cy.zoom() / 1.2, renderedPosition: { x: cy.width() / 2, y: cy.height() / 2 } });
+		}
+		if (event.key === '0' && cy) {
+			event.preventDefault();
+			cy.fit(undefined, 50);
 		}
 	}
 </script>
