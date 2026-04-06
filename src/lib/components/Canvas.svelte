@@ -227,7 +227,7 @@
 					},
 				},
 				{
-					selector: 'edge[type="influence"]',
+					selector: 'edge[type="influence"][targetType="valve"]',
 					style: {
 						'line-style': 'dashed',
 						'line-color': '#9ca3af',
@@ -236,6 +236,20 @@
 						'width': 1.5,
 						'curve-style': 'unbundled-bezier',
 						'control-point-distances': [160],
+						'control-point-weights': [0.5],
+						'label': '',
+					},
+				},
+				{
+					selector: 'edge[type="influence"][targetType="auxiliary"]',
+					style: {
+						'line-style': 'dashed',
+						'line-color': '#9ca3af',
+						'target-arrow-color': '#9ca3af',
+						'target-arrow-shape': 'vee',
+						'width': 1.5,
+						'curve-style': 'unbundled-bezier',
+						'control-point-distances': [20],
 						'control-point-weights': [0.5],
 						'label': '',
 					},

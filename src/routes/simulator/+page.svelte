@@ -477,6 +477,7 @@
 						source: paramId,
 						target: flowId,
 						type: 'influence',
+						targetType: 'valve',
 					},
 				});
 			}
@@ -489,6 +490,7 @@
 						source: stockId,
 						target: flowId,
 						type: 'influence',
+						targetType: 'valve',
 					},
 				});
 			}
@@ -501,6 +503,7 @@
 						source: auxId,
 						target: flowId,
 						type: 'influence',
+						targetType: 'valve',
 					},
 				});
 			}
@@ -518,6 +521,7 @@
 						source: paramId,
 						target: auxId,
 						type: 'influence',
+						targetType: 'auxiliary',
 					},
 				});
 			}
@@ -530,6 +534,7 @@
 						source: stockId,
 						target: auxId,
 						type: 'influence',
+						targetType: 'auxiliary',
 					},
 				});
 			}
@@ -542,6 +547,7 @@
 						source: otherAuxId,
 						target: auxId,
 						type: 'influence',
+						targetType: 'auxiliary',
 					},
 				});
 			}
