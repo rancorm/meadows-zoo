@@ -28,6 +28,8 @@ export function tick(system: System, state: SimulationState, dt: number): Simula
 	const scope = buildScope(system.parameters, system.stocks, state.stocks, system.auxiliaries);
 	const newStocks = { ...state.stocks };
 
+	// Pass 1: evaluate all flow rates
+	const rates = new Map<string, number>();
 	for (const flow of Object.values(system.flows)) {
 		let rate = 0;
 		try {
@@ -38,14 +40,44 @@ export function tick(system: System, state: SimulationState, dt: number): Simula
 		} catch {
 			// invalid expression — rate stays 0
 		}
+		rates.set(flow.id, rate);
+	}
 
+	// Pass 2: compute scale factors for stocks that would go negative
+	const scaleFactors = new Map<string, number>();
+	const stockOutflows = new Map<string, number>();
+	for (const flow of Object.values(system.flows)) {
+		const delta = rates.get(flow.id)! * dt;
+		if (delta > 0 && flow.source && newStocks[flow.source] !== undefined) {
+			stockOutflows.set(flow.source, (stockOutflows.get(flow.source) ?? 0) + delta);
+		}
+		if (delta < 0 && flow.target && newStocks[flow.target] !== undefined) {
+			stockOutflows.set(flow.target, (stockOutflows.get(flow.target) ?? 0) + Math.abs(delta));
+		}
+	}
+	for (const [stockId, totalOutflow] of stockOutflows) {
+		if (totalOutflow > newStocks[stockId]) {
+			scaleFactors.set(stockId, newStocks[stockId] / totalOutflow);
+		}
+	}
+
+	// Pass 3: apply scaled deltas
+	for (const flow of Object.values(system.flows)) {
+		const rate = rates.get(flow.id)!;
 		const delta = rate * dt;
 		if (flow.source && newStocks[flow.source] !== undefined) {
-			newStocks[flow.source] -= delta;
+			const scale = delta > 0 ? (scaleFactors.get(flow.source) ?? 1) : 1;
+			newStocks[flow.source] -= delta * scale;
 		}
 		if (flow.target && newStocks[flow.target] !== undefined) {
-			newStocks[flow.target] += delta;
+			const scale = delta < 0 ? (scaleFactors.get(flow.target) ?? 1) : 1;
+			newStocks[flow.target] += delta * scale;
 		}
+	}
+
+	// Safety clamp
+	for (const id of Object.keys(newStocks)) {
+		if (newStocks[id] < 0) newStocks[id] = 0;
 	}
 
 	return { time: state.time + dt, stocks: newStocks };

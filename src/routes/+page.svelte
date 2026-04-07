@@ -24,6 +24,7 @@
 			flows: parsed.flows ?? {},
 			loops: parsed.loops ?? {},
 			auxiliaries: parsed.auxiliaries ?? {},
+			rules: parsed.rules ?? {},
 		});
 	}
 

@@ -10,6 +10,7 @@
 	import { findReferencedParameters, findReferencedStocks, findReferencedAuxiliaries } from '$lib/utils/rateParser';
 	import { evaluateRate } from '$lib/utils/rateEvaluator';
 	import { initSimulation, tick as simTick } from '$lib/simulation/engine';
+	import { evaluateRules } from '$lib/simulation/rules';
 	import type { Core } from 'cytoscape';
 	import type { System } from '$lib/models/system';
 	import type { SimulationState } from '$lib/models/simulation';
@@ -26,6 +27,7 @@
 	let simState: SimulationState = $state(initSimulation($system));
 	let simHistory: SimulationState[] = $state([]);
 	let dashOffset = $state(0);
+	let triggeredRuleName: string | null = $state(null);
 
 	// Simulation loop
 	$effect(() => {
@@ -34,12 +36,20 @@
 			simHistory = [...simHistory, simState];
 			simState = simTick($system, simState, 1);
 			animateFlows();
+
+			const triggered = evaluateRules($system, simState);
+			if (triggered.length > 0) {
+				running = false;
+				triggeredRuleName = triggered[0].name;
+				resetFlowAnimation();
+			}
 		}, tickDelay);
 		return () => clearInterval(id);
 	});
 
 	function resetSimulation() {
 		running = false;
+		triggeredRuleName = null;
 		simState = initSimulation($system);
 		simHistory = [];
 		dashOffset = 0;
@@ -749,7 +759,7 @@
 		time={simState.time}
 		{tickDelay}
 		canStepBack={simHistory.length > 0}
-		ontoggle={() => { running = !running; if (!running) resetFlowAnimation(); }}
+		ontoggle={() => { running = !running; triggeredRuleName = null; if (!running) resetFlowAnimation(); }}
 		onreset={resetSimulation}
 		onstepback={stepBack}
 		onstepforward={stepForward}
@@ -763,7 +773,12 @@
 		</div>
 		<div class="sidebar">
 			<Inspector {selectedId} stockValues={simState.stocks} cloud={selectedCloud} onnamechange={handleNameChange} onlabelchange={handleLabelChange} onlabelposchange={handleLabelPosChange} onratechange={handleRateChange} oncloudlabelchange={handleCloudLabelChange} onlooptypechange={handleLoopTypeChange} ondelete={deleteSelected} />
-			<div class="time-display">t = {simState.time}</div>
+			<div class="time-display">
+				t = {simState.time}
+				{#if triggeredRuleName}
+					<div class="rule-triggered">Rule: {triggeredRuleName}</div>
+				{/if}
+			</div>
 		</div>
 	</div>
 </div>
@@ -809,5 +824,11 @@
 		color: #333;
 		border-top: 1px solid #ddd;
 		background: #fff;
+	}
+
+	.rule-triggered {
+		font-size: 0.85rem;
+		color: #dc2626;
+		margin-top: 0.25rem;
 	}
 </style>

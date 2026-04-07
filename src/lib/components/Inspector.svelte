@@ -2,6 +2,7 @@
 	import { system } from '$lib/stores';
 	import { evaluateRate } from '$lib/utils/rateEvaluator';
 	import { tick } from 'svelte';
+	import { v4 as uuid4 } from 'uuid';
 
 	interface CloudInfo {
 		flowId: string;
@@ -121,6 +122,45 @@
 		}
 	}
 
+	function addRule() {
+		const id = uuid4();
+		const ruleNum = Object.keys($system.rules).length + 1;
+		system.update((s) => ({
+			...s,
+			rules: {
+				...s.rules,
+				[id]: { id, name: `rule${ruleNum}`, expression: '', enabled: true },
+			},
+		}));
+	}
+
+	function updateRule(id: string, field: string, value: string) {
+		system.update((s) => ({
+			...s,
+			rules: {
+				...s.rules,
+				[id]: { ...s.rules[id], [field]: value },
+			},
+		}));
+	}
+
+	function toggleRule(id: string) {
+		system.update((s) => ({
+			...s,
+			rules: {
+				...s.rules,
+				[id]: { ...s.rules[id], enabled: !s.rules[id].enabled },
+			},
+		}));
+	}
+
+	function deleteRule(id: string) {
+		system.update((s) => {
+			const { [id]: _, ...rules } = s.rules;
+			return { ...s, rules };
+		});
+	}
+
 	function updateAuxiliary(field: string, value: string | number | undefined) {
 		if (!selectedId) return;
 		system.update((s) => ({
@@ -219,6 +259,7 @@
 			<label for="flow-rate">Rate</label>
 			<input
 				id="flow-rate"
+				class="expr-input"
 				value={flow.rateExpression}
 				oninput={(e) => updateFlow('rateExpression', e.currentTarget.value)}
 			/>
@@ -265,6 +306,7 @@
 			<label for="aux-expression">Expression</label>
 			<input
 				id="aux-expression"
+				class="expr-input"
 				value={auxiliary.expression}
 				oninput={(e) => updateAuxiliary('expression', e.currentTarget.value)}
 			/>
@@ -379,6 +421,38 @@
 				<span class="readonly">{new Date($system.updatedAt).toLocaleString()}</span>
 			</div>
 		{/if}
+
+		<div class="rules-section">
+			<div class="rules-header">
+				<span class="field-label">Rules</span>
+				<button class="add-rule-btn" onclick={addRule}>+ Add</button>
+			</div>
+			{#each Object.values($system.rules) as rule (rule.id)}
+				<div class="rule-item">
+					<input
+						type="checkbox"
+						checked={rule.enabled}
+						onchange={() => toggleRule(rule.id)}
+						title={rule.enabled ? 'Disable rule' : 'Enable rule'}
+					/>
+					<div class="rule-fields">
+						<input
+							class="rule-name-input"
+							value={rule.name}
+							placeholder="Name"
+							oninput={(e) => updateRule(rule.id, 'name', e.currentTarget.value)}
+						/>
+						<input
+							class="rule-expr-input"
+							value={rule.expression}
+							placeholder="e.g. population < 1"
+							oninput={(e) => updateRule(rule.id, 'expression', e.currentTarget.value)}
+						/>
+					</div>
+					<button class="rule-delete-btn" onclick={() => deleteRule(rule.id)} title="Remove rule">&times;</button>
+				</div>
+			{/each}
+		</div>
 	{/if}
 </aside>
 
@@ -435,5 +509,85 @@
 
 	.delete-btn:hover {
 		background: #fef2f2;
+	}
+
+	.rules-section {
+		margin-top: 1rem;
+		border-top: 1px solid #e5e5e5;
+		padding-top: 0.75rem;
+	}
+
+	.rules-header {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		margin-bottom: 0.5rem;
+	}
+
+	.rules-header .field-label {
+		margin-bottom: 0;
+	}
+
+	.add-rule-btn {
+		font-size: 0.75rem;
+		padding: 0.15rem 0.4rem;
+		min-width: auto;
+		min-height: auto;
+		cursor: pointer;
+		background: none;
+		border: 1px solid #ccc;
+		border-radius: 3px;
+	}
+
+	.add-rule-btn:hover {
+		background: #f5f5f5;
+	}
+
+	.rule-item {
+		display: flex;
+		align-items: flex-start;
+		gap: 0.3rem;
+		margin-bottom: 0.5rem;
+	}
+
+	.rule-item input[type="checkbox"] {
+		margin-top: 0.35rem;
+		width: auto;
+	}
+
+	.rule-fields {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		gap: 0.2rem;
+	}
+
+	.rule-name-input,
+	.rule-expr-input {
+		width: 100%;
+		box-sizing: border-box;
+		font-size: 0.8rem;
+		padding: 0.2rem 0.3rem;
+	}
+
+	.rule-expr-input,
+	.expr-input {
+		font-family: monospace;
+	}
+
+	.rule-delete-btn {
+		font-size: 1rem;
+		line-height: 1;
+		padding: 0.1rem 0.3rem;
+		min-width: auto;
+		min-height: auto;
+		cursor: pointer;
+		background: none;
+		border: none;
+		color: #999;
+	}
+
+	.rule-delete-btn:hover {
+		color: #dc2626;
 	}
 </style>
