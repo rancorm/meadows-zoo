@@ -122,6 +122,25 @@
 		}
 	}
 
+	async function copyName(text: string) {
+		try {
+			if (navigator.clipboard && window.isSecureContext) {
+				await navigator.clipboard.writeText(text);
+				return;
+			}
+		} catch {
+			// fall through to legacy path
+		}
+		const ta = document.createElement('textarea');
+		ta.value = text;
+		ta.style.position = 'fixed';
+		ta.style.opacity = '0';
+		document.body.appendChild(ta);
+		ta.select();
+		try { document.execCommand('copy'); } catch { /* ignore */ }
+		document.body.removeChild(ta);
+	}
+
 	function addRule() {
 		const id = uuid4();
 		const ruleNum = Object.keys($system.rules).length + 1;
@@ -195,7 +214,10 @@
 			/>
 		</div>
 		<div class="field">
-			<label for="stock-name">Name</label>
+			<div class="label-row">
+				<label for="stock-name">Name</label>
+				<button type="button" class="copy-link" onclick={() => copyName(stock.name)} title="Copy name">Copy</button>
+			</div>
 			<input
 				id="stock-name"
 				value={stock.name}
@@ -235,7 +257,10 @@
 			/>
 		</div>
 		<div class="field">
-			<label for="flow-name">Name</label>
+			<div class="label-row">
+				<label for="flow-name">Name</label>
+				<button type="button" class="copy-link" onclick={() => copyName(flow.name)} title="Copy name">Copy</button>
+			</div>
 			<input
 				id="flow-name"
 				value={flow.name}
@@ -295,7 +320,10 @@
 			/>
 		</div>
 		<div class="field">
-			<label for="aux-name">Name</label>
+			<div class="label-row">
+				<label for="aux-name">Name</label>
+				<button type="button" class="copy-link" onclick={() => copyName(auxiliary.name)} title="Copy name">Copy</button>
+			</div>
 			<input
 				id="aux-name"
 				value={auxiliary.name}
@@ -367,7 +395,10 @@
 			/>
 		</div>
 		<div class="field">
-			<label for="param-name">Name</label>
+			<div class="label-row">
+				<label for="param-name">Name</label>
+				<button type="button" class="copy-link" onclick={() => copyName(parameter.name)} title="Copy name">Copy</button>
+			</div>
 			<input
 				id="param-name"
 				value={parameter.name}
@@ -509,6 +540,28 @@
 
 	.delete-btn:hover {
 		background: #fef2f2;
+	}
+
+	.label-row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		margin-bottom: 0.2rem;
+	}
+
+	.label-row label {
+		margin-bottom: 0;
+	}
+
+	.copy-link {
+		all: unset;
+		font-size: 0.75rem;
+		cursor: pointer;
+		color: #4a90d9;
+	}
+
+	.copy-link:hover {
+		color: #2563eb;
 	}
 
 	.rules-section {
