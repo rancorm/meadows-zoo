@@ -827,7 +827,7 @@
 	}
 
 	.rule-triggered {
-		font-size: 0.85rem;
+		font-size: 1.25rem;
 		color: #dc2626;
 		margin-top: 0.25rem;
 	}
