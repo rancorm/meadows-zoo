@@ -29,7 +29,7 @@
 		)
 	);
 	let hasItems = $derived(stocks.length > 0 || flows.length > 0 || auxiliaries.length > 0);
-	function valueColor(v: number): string { return Math.abs(v) < 0.005 ? '#dc2626' : '#4a90d9'; }
+	function valueColor(v: number): string { return Math.abs(v) < 0.00005 ? '#dc2626' : '#4a90d9'; }
 </script>
 
 {#if hasItems}
@@ -56,7 +56,7 @@
 					<li>
 						<button class="row" onclick={() => onselect?.(flow.id)}>
 							<span class="item-name">{flow.label ?? flow.name}</span>
-							<span class="item-value" style="color: {valueColor(flowValues[flow.id])}">{flowValues[flow.id]}</span>
+							<span class="item-value" style="color: {valueColor(flowValues[flow.id])}">{flowValues[flow.id].toFixed(4)}</span>
 						</button>
 					</li>
 				{/each}
@@ -71,7 +71,7 @@
 					<li>
 						<button class="row" onclick={() => onselect?.(aux.id)}>
 							<span class="item-name">{aux.label ?? aux.name}</span>
-							<span class="item-value" style="color: {valueColor(auxiliaryValues[aux.id])}">{auxiliaryValues[aux.id]}{aux.units ? ` ${aux.units}` : ''}</span>
+							<span class="item-value" style="color: {valueColor(auxiliaryValues[aux.id])}">{auxiliaryValues[aux.id].toFixed(4)}{aux.units ? ` ${aux.units}` : ''}</span>
 						</button>
 					</li>
 				{/each}
