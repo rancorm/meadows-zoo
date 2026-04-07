@@ -16,11 +16,14 @@
 	<p>If you are just interested in systems or have to teach a class, this
 	software might be of some use.</p>
 
-	<p>It can help you understand systems in areas of finance, engineering, economics, and others.</p>
+	<p>It can help you understand systems in areas of finance, engineering,
+	economics, and others.</p>
 
 	<blockquote>
-		<p>I have yet to see any problem, however complicated, which, when looked at in the right way, did
-		not become still more complicated.</p>
+		<p>I have yet to see any problem, however complicated, which, when
+		looked at in the right way, did not become still more complicated.</p>
 		<cite>— Poul Anderson</cite>
 	</blockquote>
+
+	<a href="/">Home</a>
 </div>

@@ -57,6 +57,10 @@
 		window.location.href = '/simulator';
 	}
 
+	function openAbout() {
+		window.location.href = '/about';
+	}
+
 	function inputClick(elm: MouseEvent) {
 		(elm.target as HTMLElement).closest('label')?.querySelector('input')?.click();
 	}
@@ -70,6 +74,7 @@
 		<button onclick={(e) => inputClick(e)}>Open System...</button>
 	</label>
 	<button onclick={openSim}>Simulator</button>
+	<button onclick={openAbout}>About</button>
 
 	{#if samples.length > 0}
 	<h2>Samples</h2>
