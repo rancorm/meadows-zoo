@@ -13,6 +13,7 @@
 	interface Props {
 		selectedId: string | null;
 		stockValues?: Record<string, number>;
+		plottedIds?: string[];
 		cloud?: CloudInfo | null;
 		onnamechange?: (id: string, name: string) => void;
 		onlabelchange?: (id: string, label: string) => void;
@@ -20,10 +21,11 @@
 		onratechange?: (id: string, rateExpression: string) => void;
 		oncloudlabelchange?: (flowId: string, side: 'source' | 'target', label: string) => void;
 		onlooptypechange?: (id: string, loopType: string) => void;
+		onplottoggle?: (id: string) => void;
 		ondelete?: () => void;
 	}
 
-	let { selectedId, stockValues = {}, cloud, onnamechange, onlabelchange, onlabelposchange, onratechange, oncloudlabelchange, onlooptypechange, ondelete }: Props = $props();
+	let { selectedId, stockValues = {}, plottedIds = [], cloud, onnamechange, onlabelchange, onlabelposchange, onratechange, oncloudlabelchange, onlooptypechange, onplottoggle, ondelete }: Props = $props();
 
 	let labelInput: HTMLInputElement | undefined = $state(undefined);
 	let prevSelectedId: string | null = $state(null);
@@ -245,6 +247,12 @@
 			<span class="field-label">Value</span>
 			<span class="readonly" style:color={valueColor(selectedId && stockValues[selectedId] !== undefined ? stockValues[selectedId] : stock.initialValue)}>{(selectedId && stockValues[selectedId] !== undefined ? stockValues[selectedId] : stock.initialValue).toFixed(2)}{stock.units ? ` ${stock.units}` : ''}</span>
 		</div>
+		<div class="field">
+			<label class="plot-toggle">
+				<input type="checkbox" checked={plottedIds.includes(selectedId!)} onchange={() => onplottoggle?.(selectedId!)} />
+				Plot on graph
+			</label>
+		</div>
 		<button class="delete-btn" onclick={ondelete}>Delete</button>
 	{:else if flow}
 		<div class="field">
@@ -297,6 +305,12 @@
 			<span class="field-label">Target</span>
 			<span class="readonly">{flowTargetName}</span>
 		</div>
+		<div class="field">
+			<label class="plot-toggle">
+				<input type="checkbox" checked={plottedIds.includes(selectedId!)} onchange={() => onplottoggle?.(selectedId!)} />
+				Plot on graph
+			</label>
+		</div>
 		<button class="delete-btn" onclick={ondelete}>Delete</button>
 	{:else if cloud}
 		<div class="field">
@@ -346,6 +360,12 @@
 				value={auxiliary.units ?? ''}
 				oninput={(e) => updateAuxiliary('units', e.currentTarget.value || undefined)}
 			/>
+		</div>
+		<div class="field">
+			<label class="plot-toggle">
+				<input type="checkbox" checked={plottedIds.includes(selectedId!)} onchange={() => onplottoggle?.(selectedId!)} />
+				Plot on graph
+			</label>
 		</div>
 		<button class="delete-btn" onclick={ondelete}>Delete</button>
 	{:else if loop}
@@ -558,6 +578,21 @@
 		font-size: 0.75rem;
 		cursor: pointer;
 		color: #4a90d9;
+	}
+
+	.plot-toggle {
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+		font-size: 0.85rem;
+		color: #333;
+		cursor: pointer;
+		margin-bottom: 0;
+	}
+
+	.plot-toggle input[type="checkbox"] {
+		margin: 0;
+		width: auto;
 	}
 
 	.copy-link:hover {

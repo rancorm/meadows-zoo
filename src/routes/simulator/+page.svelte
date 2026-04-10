@@ -5,6 +5,7 @@
 	import Inspector from '$lib/components/Inspector.svelte';
 	import ParametersPanel from '$lib/components/ParametersPanel.svelte';
 	import StatePanel from '$lib/components/StatePanel.svelte';
+	import Graph from '$lib/components/Graph.svelte';
 	import { system } from '$lib/stores';
 	import { v4 as uuid4 } from 'uuid';
 	import { findReferencedParameters, findReferencedStocks, findReferencedAuxiliaries } from '$lib/utils/rateParser';
@@ -28,6 +29,45 @@
 	let simHistory: SimulationState[] = $state([]);
 	let dashOffset = $state(0);
 	let triggeredRuleName: string | null = $state(null);
+	let plottedIds: string[] = $state([]);
+
+	const graphPalette = ['#4a90d9', '#dc2626', '#16a34a', '#f59e0b', '#9333ea', '#0891b2', '#db2777', '#65a30d'];
+
+	function togglePlot(id: string) {
+		if (plottedIds.includes(id)) {
+			plottedIds = plottedIds.filter((x) => x !== id);
+		} else {
+			plottedIds = [...plottedIds, id];
+		}
+	}
+
+	let graphData = $derived.by(() => {
+		const allStates = [...simHistory, simState];
+		const times = allStates.map((s) => s.time);
+		const series = [];
+		for (let i = 0; i < plottedIds.length; i++) {
+			const id = plottedIds[i];
+			const color = graphPalette[i % graphPalette.length];
+			if ($system.stocks[id]) {
+				const stock = $system.stocks[id];
+				const values = allStates.map((s) => s.stocks[id] ?? stock.initialValue);
+				series.push({ id, name: stock.label ?? stock.name, color, values });
+			} else if ($system.flows[id]) {
+				const flow = $system.flows[id];
+				const values = allStates.map((s) =>
+					evaluateRate(flow.rateExpression, $system.parameters, $system.stocks, s.stocks, $system.auxiliaries)
+				);
+				series.push({ id, name: flow.label ?? flow.name, color, values });
+			} else if ($system.auxiliaries[id]) {
+				const aux = $system.auxiliaries[id];
+				const values = allStates.map((s) =>
+					evaluateRate(aux.expression, $system.parameters, $system.stocks, s.stocks, $system.auxiliaries)
+				);
+				series.push({ id, name: aux.label ?? aux.name, color, values });
+			}
+		}
+		return { series, times };
+	});
 
 	// Simulation loop
 	$effect(() => {
@@ -770,9 +810,12 @@
 			<Canvas onready={handleReady} />
 			<ParametersPanel onselect={(id) => { selectedId = id; cy?.$(':selected').unselect(); cy?.getElementById(id).select(); }} />
 				<StatePanel stockValues={simState.stocks} onselect={(id) => { selectedId = id; cy?.$(':selected').unselect(); cy?.getElementById(id).select(); }} />
+			{#if plottedIds.length > 0}
+				<Graph series={graphData.series} times={graphData.times} onclose={() => { plottedIds = []; }} />
+			{/if}
 		</div>
 		<div class="sidebar">
-			<Inspector {selectedId} stockValues={simState.stocks} cloud={selectedCloud} onnamechange={handleNameChange} onlabelchange={handleLabelChange} onlabelposchange={handleLabelPosChange} onratechange={handleRateChange} oncloudlabelchange={handleCloudLabelChange} onlooptypechange={handleLoopTypeChange} ondelete={deleteSelected} />
+			<Inspector {selectedId} stockValues={simState.stocks} {plottedIds} onplottoggle={togglePlot} cloud={selectedCloud} onnamechange={handleNameChange} onlabelchange={handleLabelChange} onlabelposchange={handleLabelPosChange} onratechange={handleRateChange} oncloudlabelchange={handleCloudLabelChange} onlooptypechange={handleLoopTypeChange} ondelete={deleteSelected} />
 			<div class="time-display">
 				t = {simState.time}
 				{#if triggeredRuleName}
