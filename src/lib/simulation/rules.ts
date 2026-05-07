@@ -13,8 +13,10 @@ export interface TriggeredRule {
  * Returns the list of rules whose expression evaluated to true.
  */
 export function evaluateRules(system: System, state: SimulationState): TriggeredRule[] {
-	const scope = buildScope(system.parameters, system.stocks, state.stocks, system.auxiliaries);
-	scope['t'] = state.time;
+	const scope = buildScope(system.parameters, system.stocks, state.stocks, system.auxiliaries, {
+		time: state.time,
+		dt: system.dt,
+	});
 
 	const triggered: TriggeredRule[] = [];
 

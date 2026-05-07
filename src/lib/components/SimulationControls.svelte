@@ -3,15 +3,19 @@
 		running: boolean;
 		time: number;
 		tickDelay: number;
+		dt: number;
+		runtime?: number;
 		canStepBack: boolean;
 		ontoggle?: () => void;
 		onreset?: () => void;
 		onstepback?: () => void;
 		onstepforward?: () => void;
 		ondelaychange?: (delay: number) => void;
+		ondtchange?: (dt: number) => void;
+		onruntimechange?: (runtime: number | undefined) => void;
 	}
 
-	let { running, time, tickDelay, canStepBack, ontoggle, onreset, onstepback, onstepforward, ondelaychange }: Props = $props();
+	let { running, time, tickDelay, dt, runtime, canStepBack, ontoggle, onreset, onstepback, onstepforward, ondelaychange, ondtchange, onruntimechange }: Props = $props();
 </script>
 
 <div class="sim-controls">
@@ -35,6 +39,39 @@
 			oninput={(e) => ondelaychange?.(Number(e.currentTarget.value))}
 		/>
 		<span class="delay-label">{tickDelay}ms</span>
+	</div>
+	<div class="num-control">
+		<label for="sim-dt">dt</label>
+		<input
+			id="sim-dt"
+			type="number"
+			min="0"
+			step="any"
+			value={dt}
+			disabled={running}
+			onchange={(e) => {
+				const v = Number(e.currentTarget.value);
+				if (Number.isFinite(v) && v > 0) ondtchange?.(v);
+			}}
+		/>
+	</div>
+	<div class="num-control">
+		<label for="sim-runtime">runtime</label>
+		<input
+			id="sim-runtime"
+			type="number"
+			min="0"
+			step="any"
+			placeholder="∞"
+			value={runtime ?? ''}
+			disabled={running}
+			onchange={(e) => {
+				const raw = e.currentTarget.value;
+				if (raw === '') { onruntimechange?.(undefined); return; }
+				const v = Number(raw);
+				if (Number.isFinite(v) && v > 0) onruntimechange?.(v);
+			}}
+		/>
 	</div>
 
 </div>
@@ -126,6 +163,24 @@
 		color: #888;
 		font-size: 0.75rem;
 		min-width: 48px;
+	}
+
+	.num-control {
+		display: flex;
+		align-items: center;
+		gap: 0.35rem;
+	}
+
+	.num-control label {
+		color: #555;
+		font-size: 0.8rem;
+	}
+
+	.num-control input[type='number'] {
+		width: 64px;
+		padding: 0.15rem 0.3rem;
+		font-size: 0.8rem;
+		font-variant-numeric: tabular-nums;
 	}
 
 </style>

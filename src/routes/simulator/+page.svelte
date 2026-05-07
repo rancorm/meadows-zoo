@@ -44,6 +44,7 @@
 	let graphData = $derived.by(() => {
 		const allStates = [...simHistory, simState];
 		const times = allStates.map((s) => s.time);
+		const dt = $system.dt;
 		const series = [];
 		for (let i = 0; i < plottedIds.length; i++) {
 			const id = plottedIds[i];
@@ -55,13 +56,13 @@
 			} else if ($system.flows[id]) {
 				const flow = $system.flows[id];
 				const values = allStates.map((s) =>
-					evaluateRate(flow.rateExpression, $system.parameters, $system.stocks, s.stocks, $system.auxiliaries)
+					evaluateRate(flow.rateExpression, $system.parameters, $system.stocks, s.stocks, $system.auxiliaries, { time: s.time, dt })
 				);
 				series.push({ id, name: flow.label ?? flow.name, color, values });
 			} else if ($system.auxiliaries[id]) {
 				const aux = $system.auxiliaries[id];
 				const values = allStates.map((s) =>
-					evaluateRate(aux.expression, $system.parameters, $system.stocks, s.stocks, $system.auxiliaries)
+					evaluateRate(aux.expression, $system.parameters, $system.stocks, s.stocks, $system.auxiliaries, { time: s.time, dt })
 				);
 				series.push({ id, name: aux.label ?? aux.name, color, values });
 			}
@@ -73,14 +74,24 @@
 	$effect(() => {
 		if (!running) return;
 		const id = setInterval(() => {
+			const dt = $system.dt;
+			const runtime = $system.runtime;
+			if (runtime !== undefined && simState.time + dt > runtime + 1e-9) {
+				running = false;
+				resetFlowAnimation();
+				return;
+			}
 			simHistory = [...simHistory, simState];
-			simState = simTick($system, simState, 1);
+			simState = simTick($system, simState, dt);
 			animateFlows();
 
 			const triggered = evaluateRules($system, simState);
 			if (triggered.length > 0) {
 				running = false;
 				triggeredRuleName = triggered[0].name;
+				resetFlowAnimation();
+			} else if (runtime !== undefined && simState.time >= runtime - 1e-9) {
+				running = false;
 				resetFlowAnimation();
 			}
 		}, tickDelay);
@@ -98,7 +109,7 @@
 
 	function stepForward() {
 		simHistory = [...simHistory, simState];
-		simState = simTick($system, simState, 1);
+		simState = simTick($system, simState, $system.dt);
 	}
 
 	function stepBack() {
@@ -111,7 +122,7 @@
 		if (!cy) return;
 		const sys = $system;
 		for (const flow of Object.values(sys.flows)) {
-			const rate = evaluateRate(flow.rateExpression, sys.parameters, sys.stocks, simState.stocks, sys.auxiliaries);
+			const rate = evaluateRate(flow.rateExpression, sys.parameters, sys.stocks, simState.stocks, sys.auxiliaries, { time: simState.time, dt: sys.dt });
 			dashOffset += rate * 0.5;
 			const inEdge = cy.getElementById(`${flow.id}-in`);
 			const outEdge = cy.getElementById(`${flow.id}-out`);
@@ -798,18 +809,22 @@
 		{running}
 		time={simState.time}
 		{tickDelay}
+		dt={$system.dt}
+		runtime={$system.runtime}
 		canStepBack={simHistory.length > 0}
 		ontoggle={() => { running = !running; triggeredRuleName = null; if (!running) resetFlowAnimation(); }}
 		onreset={resetSimulation}
 		onstepback={stepBack}
 		onstepforward={stepForward}
 		ondelaychange={(d) => { tickDelay = d; }}
+		ondtchange={(d) => { system.update((s) => ({ ...s, dt: d })); }}
+		onruntimechange={(r) => { system.update((s) => { const next = { ...s }; if (r === undefined) delete next.runtime; else next.runtime = r; return next; }); }}
 	/>
 	<div class="workspace">
 		<div class="canvas-area">
 			<Canvas onready={handleReady} />
 			<ParametersPanel onselect={(id) => { selectedId = id; cy?.$(':selected').unselect(); cy?.getElementById(id).select(); }} />
-				<StatePanel stockValues={simState.stocks} onselect={(id) => { selectedId = id; cy?.$(':selected').unselect(); cy?.getElementById(id).select(); }} />
+				<StatePanel stockValues={simState.stocks} time={simState.time} onselect={(id) => { selectedId = id; cy?.$(':selected').unselect(); cy?.getElementById(id).select(); }} />
 			{#if plottedIds.length > 0}
 				<Graph series={graphData.series} times={graphData.times} onclose={() => { plottedIds = []; }} />
 			{/if}

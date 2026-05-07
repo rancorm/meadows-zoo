@@ -11,6 +11,8 @@ export const SystemSchema = z.object({
 	name: z.string().min(1),
 	url: z.string().url().optional(),
 	updatedAt: z.string().datetime().optional(),
+	dt: z.number().positive().default(1),
+	runtime: z.number().positive().optional(),
 	stocks: z.record(z.string().uuid(), StockSchema),
 	parameters: z.record(z.string().uuid(), ParameterSchema),
 	flows: z.record(z.string().uuid(), FlowSchema),

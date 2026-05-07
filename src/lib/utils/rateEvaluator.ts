@@ -3,16 +3,25 @@ import type { Auxiliary } from '$lib/models/auxiliary';
 import type { Parameter } from '$lib/models/parameter';
 import type { Stock } from '$lib/models/stock';
 
+export interface TimeContext {
+	time?: number;
+	dt?: number;
+}
+
 /**
  * Build a scope object mapping parameter, stock, and auxiliary names to their current values.
+ * Also injects `t` (current simulation time) and `dt` (step size) when provided.
  */
 export function buildScope(
 	parameters: Record<string, Parameter>,
 	stocks: Record<string, Stock>,
 	stockValues: Record<string, number>,
 	auxiliaries: Record<string, Auxiliary> = {},
+	timeContext: TimeContext = {},
 ): Record<string, number> {
 	const scope: Record<string, number> = {};
+	if (timeContext.time !== undefined) scope.t = timeContext.time;
+	if (timeContext.dt !== undefined) scope.dt = timeContext.dt;
 	for (const param of Object.values(parameters)) {
 		scope[param.name] = param.value;
 	}
@@ -41,10 +50,11 @@ export function evaluateRate(
 	stocks: Record<string, Stock>,
 	stockValues: Record<string, number> = {},
 	auxiliaries: Record<string, Auxiliary> = {},
+	timeContext: TimeContext = {},
 ): number {
 	if (!expr.trim()) return 0;
 	try {
-		const scope = buildScope(parameters, stocks, stockValues, auxiliaries);
+		const scope = buildScope(parameters, stocks, stockValues, auxiliaries, timeContext);
 		const result = evaluate(expr, scope);
 		if (typeof result === 'number' && isFinite(result)) {
 			return result;

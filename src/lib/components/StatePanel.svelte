@@ -4,10 +4,11 @@
 
 	interface Props {
 		stockValues?: Record<string, number>;
+		time?: number;
 		onselect?: (id: string) => void;
 	}
 
-	let { stockValues = {}, onselect }: Props = $props();
+	let { stockValues = {}, time = 0, onselect }: Props = $props();
 
 	let stocks = $derived(Object.values($system.stocks));
 	let flows = $derived(Object.values($system.flows));
@@ -16,7 +17,7 @@
 		Object.fromEntries(
 			flows.map((flow) => [
 				flow.id,
-				evaluateRate(flow.rateExpression, $system.parameters, $system.stocks, stockValues, $system.auxiliaries),
+				evaluateRate(flow.rateExpression, $system.parameters, $system.stocks, stockValues, $system.auxiliaries, { time, dt: $system.dt }),
 			])
 		)
 	);
@@ -24,7 +25,7 @@
 		Object.fromEntries(
 			auxiliaries.map((aux) => [
 				aux.id,
-				evaluateRate(aux.expression, $system.parameters, $system.stocks, stockValues, $system.auxiliaries),
+				evaluateRate(aux.expression, $system.parameters, $system.stocks, stockValues, $system.auxiliaries, { time, dt: $system.dt }),
 			])
 		)
 	);

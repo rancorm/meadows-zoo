@@ -19,6 +19,8 @@
 			name: parsed.name ?? fallbackName,
 			url: parsed.url,
 			updatedAt: parsed.updatedAt,
+			dt: typeof parsed.dt === 'number' && parsed.dt > 0 ? parsed.dt : 1,
+			runtime: typeof parsed.runtime === 'number' && parsed.runtime > 0 ? parsed.runtime : undefined,
 			stocks: parsed.stocks ?? {},
 			parameters: parsed.parameters ?? {},
 			flows: parsed.flows ?? {},

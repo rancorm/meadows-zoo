@@ -25,7 +25,10 @@ export function initSimulation(system: System): SimulationState {
  * Flows with no target (cloud outflow) only subtract from source.
  */
 export function tick(system: System, state: SimulationState, dt: number): SimulationState {
-	const scope = buildScope(system.parameters, system.stocks, state.stocks, system.auxiliaries);
+	const scope = buildScope(system.parameters, system.stocks, state.stocks, system.auxiliaries, {
+		time: state.time,
+		dt,
+	});
 	const newStocks = { ...state.stocks };
 
 	// Pass 1: evaluate all flow rates
