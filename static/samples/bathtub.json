@@ -1,0 +1,17 @@
+{
+  "version": "1.0",
+  "name": "Bathtub",
+  "dt": 1,
+  "runtime": 10,
+  "stocks": {
+    "s1": { "id": "s1", "name": "water", "label": "Water", "initialValue": 50, "units": "gal", "x": 400, "y": 250 }
+  },
+  "parameters": {},
+  "flows": {
+    "f1": { "id": "f1", "name": "inflow", "label": "Inflow", "rateExpression": "t < 6 ? 0 : 5", "target": "s1", "labelPosition": "top", "x": 200, "y": 250 },
+    "f2": { "id": "f2", "name": "outflow", "label": "Outflow", "rateExpression": "5", "source": "s1", "labelPosition": "top", "x": 600, "y": 250 }
+  },
+  "loops": {},
+  "auxiliaries": {},
+  "rules": {}
+}

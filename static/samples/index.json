@@ -1,5 +1,10 @@
 [
   {
+    "name": "Bathtub",
+    "description": "Meadows' bathtub: constant drain with a faucet that turns on at t=6",
+    "file": "bathtub.json"
+  },
+  {
     "name": "Population Growth",
     "description": "Simple exponential growth with birth and death rates",
     "file": "population-growth.json"
