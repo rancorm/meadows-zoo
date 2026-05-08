@@ -6,6 +6,13 @@
  * Plain JS so it can be imported by both the Vite dev plugin and the
  * production server.js without a TypeScript build step.
  */
+
+// If a viewer's outgoing buffer exceeds this, we coalesce state messages
+// for that viewer instead of queuing — they'll receive the latest state
+// when their socket drains.
+const STATE_BUFFER_LIMIT = 64 * 1024;
+const DRAIN_INTERVAL_MS = 100;
+
 class Hub {
 	constructor() {
 		/** @type {import('ws').WebSocket | null} */
@@ -16,6 +23,12 @@ class Hub {
 		this.latestSystem = null;
 		/** @type {unknown} */
 		this.latestState = null;
+		/** @type {WeakMap<import('ws').WebSocket, unknown>} */
+		this.pendingState = new WeakMap();
+
+		const drain = setInterval(() => this.drainPendingStates(), DRAIN_INTERVAL_MS);
+		// Don't keep the event loop alive for this alone.
+		drain.unref?.();
 	}
 
 	/**
@@ -31,6 +44,28 @@ class Hub {
 		const payload = JSON.stringify(msg);
 		for (const v of this.viewers) {
 			if (v.readyState === v.OPEN) v.send(payload);
+		}
+	}
+
+	/**
+	 * Send a state to one viewer, coalescing if their buffer is backed up.
+	 * @param {import('ws').WebSocket} ws
+	 * @param {unknown} state
+	 */
+	sendStateToViewer(ws, state) {
+		if (ws.readyState !== ws.OPEN) return;
+		if (ws.bufferedAmount > STATE_BUFFER_LIMIT) {
+			this.pendingState.set(ws, state);
+			return;
+		}
+		this.pendingState.delete(ws);
+		ws.send(JSON.stringify({ type: 'state', state }));
+	}
+
+	drainPendingStates() {
+		for (const v of this.viewers) {
+			const pending = this.pendingState.get(v);
+			if (pending !== undefined) this.sendStateToViewer(v, pending);
 		}
 	}
 
@@ -83,7 +118,7 @@ class Hub {
 			case 'state':
 				if (ws !== this.host) return;
 				this.latestState = msg.state;
-				this.broadcastToViewers({ type: 'state', state: msg.state });
+				for (const v of this.viewers) this.sendStateToViewer(v, msg.state);
 				return;
 		}
 	}
@@ -97,6 +132,7 @@ class Hub {
 			return;
 		}
 		if (this.viewers.delete(ws)) {
+			this.pendingState.delete(ws);
 			this.notifyHostViewerCount();
 		}
 	}
