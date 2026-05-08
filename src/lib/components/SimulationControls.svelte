@@ -6,6 +6,8 @@
 		dt: number;
 		runtime?: number;
 		canStepBack: boolean;
+		sharing?: boolean;
+		viewerCount?: number;
 		ontoggle?: () => void;
 		onreset?: () => void;
 		onstepback?: () => void;
@@ -13,9 +15,10 @@
 		ondelaychange?: (delay: number) => void;
 		ondtchange?: (dt: number) => void;
 		onruntimechange?: (runtime: number | undefined) => void;
+		onsharingtoggle?: () => void;
 	}
 
-	let { running, time, tickDelay, dt, runtime, canStepBack, ontoggle, onreset, onstepback, onstepforward, ondelaychange, ondtchange, onruntimechange }: Props = $props();
+	let { running, time, tickDelay, dt, runtime, canStepBack, sharing = false, viewerCount = 0, ontoggle, onreset, onstepback, onstepforward, ondelaychange, ondtchange, onruntimechange, onsharingtoggle }: Props = $props();
 </script>
 
 <div class="sim-controls">
@@ -73,6 +76,9 @@
 			}}
 		/>
 	</div>
+	<button class="sim-btn share-btn" class:sharing onclick={onsharingtoggle} title={sharing ? 'Stop sharing' : 'Share to LAN'}>
+		{sharing ? `Sharing · ${viewerCount}` : 'Share to LAN'}
+	</button>
 
 </div>
 
@@ -181,6 +187,12 @@
 		padding: 0.15rem 0.3rem;
 		font-size: 0.8rem;
 		font-variant-numeric: tabular-nums;
+	}
+
+	.share-btn.sharing {
+		background: #16a34a;
+		color: #fff;
+		border-color: #15803d;
 	}
 
 </style>

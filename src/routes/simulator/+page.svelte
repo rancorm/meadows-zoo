@@ -12,6 +12,7 @@
 	import { evaluateRate } from '$lib/utils/rateEvaluator';
 	import { initSimulation, tick as simTick } from '$lib/simulation/engine';
 	import { evaluateRules } from '$lib/simulation/rules';
+	import { HubConnection, type ConnectionStatus } from '$lib/net/connection';
 	import type { Core } from 'cytoscape';
 	import type { System } from '$lib/models/system';
 	import type { SimulationState } from '$lib/models/simulation';
@@ -30,6 +31,90 @@
 	let dashOffset = $state(0);
 	let triggeredRuleName: string | null = $state(null);
 	let plottedIds: string[] = $state([]);
+
+	// Sharing
+	let sharing = $state(false);
+	let connStatus: ConnectionStatus = $state('closed');
+	let viewerCount = $state(0);
+	let hostConn: HubConnection | null = null;
+	let hostInfo: { ips: string[]; port: number; protocol: string } | null = $state(null);
+	let lastSentSystemJSON = '';
+	let systemFlushTimer: ReturnType<typeof setTimeout> | null = null;
+	let stateFlushTimer: ReturnType<typeof setTimeout> | null = null;
+	let pendingState: SimulationState | null = null;
+	const STATE_THROTTLE_MS = 50; // ~20 Hz
+	const SYSTEM_DEBOUNCE_MS = 100;
+
+	async function startSharing() {
+		try {
+			const res = await fetch('/api/host-info');
+			hostInfo = await res.json();
+		} catch {
+			hostInfo = null;
+		}
+		hostConn = new HubConnection({
+			role: 'host',
+			onStatus: (s) => { connStatus = s; },
+			onMessage: (msg) => {
+				if (msg.type === 'rejected') {
+					alert(`Cannot share: ${msg.reason}`);
+					stopSharing();
+				} else if (msg.type === 'welcome') {
+					hostConn?.send({ type: 'system', system: $system });
+					lastSentSystemJSON = JSON.stringify($system);
+					hostConn?.send({ type: 'state', state: simState });
+				} else if (msg.type === 'viewers') {
+					viewerCount = msg.count;
+				}
+			},
+		});
+		sharing = true;
+	}
+
+	function stopSharing() {
+		hostConn?.close();
+		hostConn = null;
+		sharing = false;
+		viewerCount = 0;
+		hostInfo = null;
+		if (systemFlushTimer) { clearTimeout(systemFlushTimer); systemFlushTimer = null; }
+		if (stateFlushTimer) { clearTimeout(stateFlushTimer); stateFlushTimer = null; }
+		pendingState = null;
+		lastSentSystemJSON = '';
+	}
+
+	function toggleSharing() {
+		if (sharing) stopSharing();
+		else startSharing();
+	}
+
+	$effect(() => {
+		const sys = $system;
+		if (!sharing || !hostConn) return;
+		const json = JSON.stringify(sys);
+		if (json === lastSentSystemJSON) return;
+		if (systemFlushTimer) clearTimeout(systemFlushTimer);
+		systemFlushTimer = setTimeout(() => {
+			if (!sharing || !hostConn) return;
+			lastSentSystemJSON = json;
+			hostConn.send({ type: 'system', system: sys });
+			systemFlushTimer = null;
+		}, SYSTEM_DEBOUNCE_MS);
+	});
+
+	$effect(() => {
+		const s = simState;
+		if (!sharing || !hostConn) return;
+		pendingState = s;
+		if (stateFlushTimer) return;
+		stateFlushTimer = setTimeout(() => {
+			stateFlushTimer = null;
+			if (sharing && hostConn && pendingState) {
+				hostConn.send({ type: 'state', state: pendingState });
+				pendingState = null;
+			}
+		}, STATE_THROTTLE_MS);
+	});
 
 	const graphPalette = ['#4a90d9', '#dc2626', '#16a34a', '#f59e0b', '#9333ea', '#0891b2', '#db2777', '#65a30d'];
 
@@ -819,7 +904,23 @@
 		ondelaychange={(d) => { tickDelay = d; }}
 		ondtchange={(d) => { system.update((s) => ({ ...s, dt: d })); }}
 		onruntimechange={(r) => { system.update((s) => { const next = { ...s }; if (r === undefined) delete next.runtime; else next.runtime = r; return next; }); }}
+		{sharing}
+		{viewerCount}
+		onsharingtoggle={toggleSharing}
 	/>
+	{#if sharing && hostInfo}
+		<div class="share-banner" class:disconnected={connStatus !== 'open'}>
+			<span class="share-status">
+				{connStatus === 'open' ? 'Sharing live' : connStatus === 'connecting' ? 'Connecting…' : 'Disconnected'}
+			</span>
+			{#each hostInfo.ips as ip}
+				<code>{hostInfo.protocol}://{ip}:{hostInfo.port}/view</code>
+			{/each}
+			{#if hostInfo.ips.length === 0}
+				<code>Open /view on this machine to test</code>
+			{/if}
+		</div>
+	{/if}
 	<div class="workspace">
 		<div class="canvas-area">
 			<Canvas onready={handleReady} />
@@ -888,5 +989,35 @@
 		font-size: 1.25rem;
 		color: #dc2626;
 		margin-top: 0.25rem;
+	}
+
+	.share-banner {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 0.75rem;
+		align-items: center;
+		padding: 0.4rem 0.75rem;
+		background: #ecfdf5;
+		border-bottom: 1px solid #a7f3d0;
+		font-size: 0.8rem;
+		color: #065f46;
+	}
+
+	.share-banner.disconnected {
+		background: #fef2f2;
+		border-bottom-color: #fecaca;
+		color: #991b1b;
+	}
+
+	.share-banner code {
+		background: #fff;
+		border: 1px solid currentColor;
+		padding: 0.1rem 0.4rem;
+		border-radius: 3px;
+		font-family: ui-monospace, SFMono-Regular, monospace;
+	}
+
+	.share-status {
+		font-weight: 600;
 	}
 </style>
