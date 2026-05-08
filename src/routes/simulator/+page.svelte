@@ -901,6 +901,7 @@
 <svelte:window onkeydown={handleKeydown} />
 
 <div class="simulator">
+	<h1 class="system-title">{$system.name}</h1>
 	<Toolbar
 		{mode}
 		onaddstock={handleAddStock}
@@ -971,6 +972,16 @@
 		display: flex;
 		flex-direction: column;
 		height: 100vh;
+	}
+
+	.system-title {
+		margin: 0;
+		padding: 0.5rem 0.75rem;
+		font-size: 1.75rem;
+		font-weight: 600;
+		color: #111;
+		border-bottom: 1px solid #eee;
+		background: #fff;
 	}
 
 	.workspace {
