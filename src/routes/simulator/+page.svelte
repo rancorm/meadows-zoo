@@ -13,6 +13,7 @@
 	import { initSimulation, tick as simTick } from '$lib/simulation/engine';
 	import { evaluateRules } from '$lib/simulation/rules';
 	import { HubConnection, type ConnectionStatus } from '$lib/net/connection';
+	import QRCode from 'qrcode';
 	import type { Core } from 'cytoscape';
 	import type { System } from '$lib/models/system';
 	import type { SimulationState } from '$lib/models/simulation';
@@ -38,6 +39,24 @@
 	let viewerCount = $state(0);
 	let hostConn: HubConnection | null = null;
 	let hostInfo: { ips: string[]; port: number; protocol: string } | null = $state(null);
+	let qrSvg = $state('');
+
+	async function buildQR(url: string) {
+		try {
+			qrSvg = await QRCode.toString(url, { type: 'svg', margin: 1, width: 140 });
+		} catch {
+			qrSvg = '';
+		}
+	}
+
+	$effect(() => {
+		if (hostInfo && hostInfo.ips.length > 0) {
+			const first = `${hostInfo.protocol}://${hostInfo.ips[0]}:${hostInfo.port}/view`;
+			buildQR(first);
+		} else {
+			qrSvg = '';
+		}
+	});
 	let lastSentSystemJSON = '';
 	let systemFlushTimer: ReturnType<typeof setTimeout> | null = null;
 	let stateFlushTimer: ReturnType<typeof setTimeout> | null = null;
@@ -910,14 +929,19 @@
 	/>
 	{#if sharing && hostInfo}
 		<div class="share-banner" class:disconnected={connStatus !== 'open'}>
-			<span class="share-status">
-				{connStatus === 'open' ? 'Sharing live' : connStatus === 'connecting' ? 'Connecting…' : 'Disconnected'}
-			</span>
-			{#each hostInfo.ips as ip}
-				<code>{hostInfo.protocol}://{ip}:{hostInfo.port}/view</code>
-			{/each}
-			{#if hostInfo.ips.length === 0}
-				<code>Open /view on this machine to test</code>
+			<div class="share-banner-text">
+				<span class="share-status">
+					{connStatus === 'open' ? 'Sharing live' : connStatus === 'connecting' ? 'Connecting…' : 'Disconnected'}
+				</span>
+				{#each hostInfo.ips as ip}
+					<code>{hostInfo.protocol}://{ip}:{hostInfo.port}/view</code>
+				{/each}
+				{#if hostInfo.ips.length === 0}
+					<code>Open /view on this machine to test</code>
+				{/if}
+			</div>
+			{#if qrSvg}
+				<div class="share-qr" title="Scan to join">{@html qrSvg}</div>
 			{/if}
 		</div>
 	{/if}
@@ -993,14 +1017,37 @@
 
 	.share-banner {
 		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem 0.75rem;
+		gap: 1rem;
 		align-items: center;
+		justify-content: space-between;
 		padding: 0.4rem 0.75rem;
 		background: #ecfdf5;
 		border-bottom: 1px solid #a7f3d0;
 		font-size: 0.8rem;
 		color: #065f46;
+	}
+
+	.share-banner-text {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 0.75rem;
+		align-items: center;
+		flex: 1;
+	}
+
+	.share-qr {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 70px;
+		height: 70px;
+		flex-shrink: 0;
+	}
+
+	.share-qr :global(svg) {
+		width: 100%;
+		height: 100%;
+		display: block;
 	}
 
 	.share-banner.disconnected {
