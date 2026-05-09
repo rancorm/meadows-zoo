@@ -5,6 +5,7 @@
 		tickDelay: number;
 		dt: number;
 		runtime?: number;
+		integrator?: 'euler' | 'rk4';
 		canStepBack: boolean;
 		sharing?: boolean;
 		viewerCount?: number;
@@ -15,10 +16,11 @@
 		ondelaychange?: (delay: number) => void;
 		ondtchange?: (dt: number) => void;
 		onruntimechange?: (runtime: number | undefined) => void;
+		onintegratorchange?: (integrator: 'euler' | 'rk4') => void;
 		onsharingtoggle?: () => void;
 	}
 
-	let { running, time, tickDelay, dt, runtime, canStepBack, sharing = false, viewerCount = 0, ontoggle, onreset, onstepback, onstepforward, ondelaychange, ondtchange, onruntimechange, onsharingtoggle }: Props = $props();
+	let { running, time, tickDelay, dt, runtime, integrator = 'euler', canStepBack, sharing = false, viewerCount = 0, ontoggle, onreset, onstepback, onstepforward, ondelaychange, ondtchange, onruntimechange, onintegratorchange, onsharingtoggle }: Props = $props();
 </script>
 
 <div class="sim-controls">
@@ -75,6 +77,19 @@
 				if (Number.isFinite(v) && v > 0) onruntimechange?.(v);
 			}}
 		/>
+	</div>
+	<div class="num-control">
+		<label for="sim-integrator">solver</label>
+		<select
+			id="sim-integrator"
+			value={integrator}
+			disabled={running}
+			onchange={(e) => onintegratorchange?.(e.currentTarget.value as 'euler' | 'rk4')}
+			title="Euler is simpler; RK4 is a more accurate fourth-order method"
+		>
+			<option value="euler">Euler</option>
+			<option value="rk4">RK4</option>
+		</select>
 	</div>
 	<button class="sim-btn share-btn" class:sharing onclick={onsharingtoggle} title={sharing ? 'Stop sharing' : 'Share to LAN'}>
 		{sharing ? `Sharing · ${viewerCount}` : 'Share to LAN'}
@@ -187,6 +202,11 @@
 		padding: 0.15rem 0.3rem;
 		font-size: 0.8rem;
 		font-variant-numeric: tabular-nums;
+	}
+
+	.num-control select {
+		padding: 0.15rem 0.3rem;
+		font-size: 0.8rem;
 	}
 
 	.share-btn.sharing {

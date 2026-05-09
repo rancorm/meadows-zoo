@@ -916,6 +916,7 @@
 		{tickDelay}
 		dt={$system.dt}
 		runtime={$system.runtime}
+		integrator={$system.integrator ?? 'euler'}
 		canStepBack={simHistory.length > 0}
 		ontoggle={() => { running = !running; triggeredRuleName = null; if (!running) resetFlowAnimation(); }}
 		onreset={resetSimulation}
@@ -924,6 +925,7 @@
 		ondelaychange={(d) => { tickDelay = d; }}
 		ondtchange={(d) => { system.update((s) => ({ ...s, dt: d })); }}
 		onruntimechange={(r) => { system.update((s) => { const next = { ...s }; if (r === undefined) delete next.runtime; else next.runtime = r; return next; }); }}
+		onintegratorchange={(i) => { system.update((s) => ({ ...s, integrator: i })); }}
 		{sharing}
 		{viewerCount}
 		onsharingtoggle={toggleSharing}

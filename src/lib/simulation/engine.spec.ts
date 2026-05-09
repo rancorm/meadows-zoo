@@ -244,3 +244,81 @@ describe('tick', () => {
 		expect(next.stocks.a).toBeCloseTo(3);
 	});
 });
+
+describe('tick (rk4 integrator)', () => {
+	it('matches Euler exactly when the rate is constant', () => {
+		const stocks = { a: stock('a', 'A', 0) };
+		const flows = { f: flow('f', 'F', { target: 'a', rateExpression: '5' }) };
+		const eulerSys = mkSystem({ stocks, flows });
+		const rk4Sys = mkSystem({ stocks, flows, integrator: 'rk4' });
+		const eulerOut = tick(eulerSys, initSimulation(eulerSys), 1).stocks.a;
+		const rk4Out = tick(rk4Sys, initSimulation(rk4Sys), 1).stocks.a;
+		expect(rk4Out).toBeCloseTo(eulerOut);
+		expect(rk4Out).toBe(5);
+	});
+
+	it('integrates exponential decay more accurately than Euler', () => {
+		// dy/dt = -k*y, analytic y(1) = 100 * exp(-1) ≈ 36.788.
+		const stocks = () => ({ a: stock('a', 'A', 100) });
+		const flows = () => ({
+			f: flow('f', 'F', { source: 'a', rateExpression: 'k * A' }),
+		});
+		const params = () => ({ k: param('k', 'k', 1) });
+		const eulerSys = mkSystem({ stocks: stocks(), flows: flows(), parameters: params() });
+		const rk4Sys = mkSystem({
+			stocks: stocks(),
+			flows: flows(),
+			parameters: params(),
+			integrator: 'rk4',
+		});
+		const dt = 0.1;
+		let eulerState = initSimulation(eulerSys);
+		let rk4State = initSimulation(rk4Sys);
+		for (let i = 0; i < 10; i++) {
+			eulerState = tick(eulerSys, eulerState, dt);
+			rk4State = tick(rk4Sys, rk4State, dt);
+		}
+		const exact = 100 * Math.exp(-1);
+		const eulerErr = Math.abs(eulerState.stocks.a - exact);
+		const rk4Err = Math.abs(rk4State.stocks.a - exact);
+		expect(rk4Err).toBeLessThan(eulerErr);
+		expect(rk4Err).toBeLessThan(0.01);
+	});
+
+	it('conserves mass under exhaustion the same way Euler does', () => {
+		const system = mkSystem({
+			integrator: 'rk4',
+			stocks: {
+				a: stock('a', 'A', 10),
+				b: stock('b', 'B', 0),
+				c: stock('c', 'C', 0),
+			},
+			flows: {
+				f1: flow('f1', 'F1', { source: 'a', target: 'b', rateExpression: '30' }),
+				f2: flow('f2', 'F2', { source: 'a', target: 'c', rateExpression: '20' }),
+			},
+		});
+		const next = tick(system, initSimulation(system), 1);
+		expect(next.stocks.a).toBe(0);
+		expect(next.stocks.b + next.stocks.c).toBeCloseTo(10);
+	});
+
+	it('falls back to Euler when integrator is unset', () => {
+		const stocks = { a: stock('a', 'A', 0) };
+		const flows = { f: flow('f', 'F', { target: 'a', rateExpression: '7' }) };
+		const sys = mkSystem({ stocks, flows });
+		expect(sys.integrator).toBeUndefined();
+		expect(tick(sys, initSimulation(sys), 1).stocks.a).toBe(7);
+	});
+
+	it('samples the rate at the midpoint of the step for time-varying inflow', () => {
+		// Linear ramp f(t) = t. RK4 over [0, 1] integrates exactly to 0.5;
+		// Euler with one full step uses f(0)=0 and yields 0.
+		const stocks = { a: stock('a', 'A', 0) };
+		const flows = { f: flow('f', 'F', { target: 'a', rateExpression: 't' }) };
+		const eulerSys = mkSystem({ stocks, flows });
+		const rk4Sys = mkSystem({ stocks, flows, integrator: 'rk4' });
+		expect(tick(eulerSys, initSimulation(eulerSys), 1).stocks.a).toBe(0);
+		expect(tick(rk4Sys, initSimulation(rk4Sys), 1).stocks.a).toBeCloseTo(0.5);
+	});
+});

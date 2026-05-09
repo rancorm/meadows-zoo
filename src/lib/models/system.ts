@@ -13,6 +13,7 @@ export const SystemSchema = z.object({
 	updatedAt: z.string().datetime().optional(),
 	dt: z.number().positive().default(1),
 	runtime: z.number().positive().optional(),
+	integrator: z.enum(['euler', 'rk4']).optional(),
 	stocks: z.record(z.string().uuid(), StockSchema),
 	parameters: z.record(z.string().uuid(), ParameterSchema),
 	flows: z.record(z.string().uuid(), FlowSchema),
