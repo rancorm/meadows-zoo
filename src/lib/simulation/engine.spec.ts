@@ -151,6 +151,21 @@ describe('tick', () => {
 		expect(tick(system, { time: 3, stocks: { a: 0 } }, 1).stocks.a).toBe(5);
 	});
 
+	it('uses a boolean auxiliary in a rate-expression conditional', () => {
+		const system = mkSystem({
+			stocks: {
+				a: stock('a', 'A', 0),
+				b: stock('b', 'B', 50),
+			},
+			parameters: { p: param('p', 'threshold', 100) },
+			auxiliaries: { x: aux('x', 'low', 'B < threshold') },
+			flows: {
+				f: flow('f', 'F', { target: 'a', rateExpression: 'low ? 10 : 0' }),
+			},
+		});
+		expect(tick(system, initSimulation(system), 1).stocks.a).toBe(10);
+	});
+
 	it('treats an invalid rate expression as zero rather than crashing', () => {
 		const system = mkSystem({
 			stocks: { a: stock('a', 'A', 5) },

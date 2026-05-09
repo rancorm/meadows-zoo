@@ -69,6 +69,21 @@ describe('evaluateRules', () => {
 		expect(evaluateRules(system, { time: 5, stocks: {} })).toEqual([]);
 	});
 
+	it('triggers when a boolean auxiliary is referenced directly', () => {
+		const system = mkSystem({
+			stocks: { a: { id: 'a', name: 'Pop', initialValue: 0 } },
+			parameters: { p: { id: 'p', name: 'threshold', value: 100 } },
+			auxiliaries: {
+				x: { id: 'x', name: 'breached', expression: 'Pop >= threshold' },
+			},
+			rules: { r: rule('r', 'breach', 'breached') },
+		});
+		expect(evaluateRules(system, { time: 0, stocks: { a: 50 } })).toEqual([]);
+		expect(evaluateRules(system, { time: 0, stocks: { a: 100 } })).toEqual([
+			{ id: 'r', name: 'breach' },
+		]);
+	});
+
 	it('evaluates rules against parameters, stocks, and auxiliaries', () => {
 		const system = mkSystem({
 			stocks: { a: { id: 'a', name: 'Pop', initialValue: 0 } },

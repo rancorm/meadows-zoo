@@ -54,6 +54,26 @@ describe('buildScope', () => {
 		expect(scope.newCases).toBeCloseTo(20);
 	});
 
+	it('keeps a true boolean auxiliary as boolean true', () => {
+		const scope = buildScope(
+			{ p: param('p', 'threshold', 100) },
+			{ a: stock('a', 'Pop', 0) },
+			{ a: 150 },
+			{ x: aux('x', 'breached', 'Pop >= threshold') },
+		);
+		expect(scope.breached).toBe(true);
+	});
+
+	it('keeps a false boolean auxiliary as boolean false (not coerced to 0)', () => {
+		const scope = buildScope(
+			{ p: param('p', 'threshold', 100) },
+			{ a: stock('a', 'Pop', 0) },
+			{ a: 50 },
+			{ x: aux('x', 'breached', 'Pop >= threshold') },
+		);
+		expect(scope.breached).toBe(false);
+	});
+
 	it('treats invalid auxiliary expressions as 0', () => {
 		const scope = buildScope({}, {}, {}, { x: aux('x', 'broken', '1 +') });
 		expect(scope.broken).toBe(0);

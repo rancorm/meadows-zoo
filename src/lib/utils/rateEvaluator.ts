@@ -18,8 +18,8 @@ export function buildScope(
 	stockValues: Record<string, number>,
 	auxiliaries: Record<string, Auxiliary> = {},
 	timeContext: TimeContext = {},
-): Record<string, number> {
-	const scope: Record<string, number> = {};
+): Record<string, number | boolean> {
+	const scope: Record<string, number | boolean> = {};
 	if (timeContext.time !== undefined) scope.t = timeContext.time;
 	if (timeContext.dt !== undefined) scope.dt = timeContext.dt;
 	for (const param of Object.values(parameters)) {
@@ -28,11 +28,18 @@ export function buildScope(
 	for (const [id, stock] of Object.entries(stocks)) {
 		scope[stock.name] = stockValues[id] ?? stock.initialValue;
 	}
-	// Evaluate auxiliaries using the current scope (single pass)
+	// Evaluate auxiliaries using the current scope (single pass).
+	// Booleans are preserved so they can drive conditionals downstream.
 	for (const aux of Object.values(auxiliaries)) {
 		try {
 			const result = evaluate(aux.expression, { ...scope });
-			scope[aux.name] = typeof result === 'number' && isFinite(result) ? result : 0;
+			if (typeof result === 'boolean') {
+				scope[aux.name] = result;
+			} else if (typeof result === 'number' && isFinite(result)) {
+				scope[aux.name] = result;
+			} else {
+				scope[aux.name] = 0;
+			}
 		} catch {
 			scope[aux.name] = 0;
 		}
