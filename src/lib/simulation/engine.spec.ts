@@ -194,8 +194,38 @@ describe('tick', () => {
 		expect(prev).toEqual({ time: 0, stocks: { a: 10 } });
 	});
 
-	// Known issue: when a source stock is exhausted, the engine scales the
-	// source's reduction but not the target's increase, so mass is created.
-	// Tracked separately from this test suite.
-	it.todo('conserves mass when an exhausted source feeds a target stock');
+	it('conserves mass when an exhausted source feeds target stocks', () => {
+		const system = mkSystem({
+			stocks: {
+				a: stock('a', 'A', 10),
+				b: stock('b', 'B', 0),
+				c: stock('c', 'C', 0),
+			},
+			flows: {
+				f1: flow('f1', 'F1', { source: 'a', target: 'b', rateExpression: '30' }),
+				f2: flow('f2', 'F2', { source: 'a', target: 'c', rateExpression: '20' }),
+			},
+		});
+		const next = tick(system, initSimulation(system), 1);
+		expect(next.stocks.a).toBe(0);
+		expect(next.stocks.b + next.stocks.c).toBeCloseTo(10);
+		// Demand was 30:20, so B receives 60% of the available 10.
+		expect(next.stocks.b).toBeCloseTo(6);
+		expect(next.stocks.c).toBeCloseTo(4);
+	});
+
+	it('conserves mass when an exhausted target is drained by a negative-rate flow', () => {
+		const system = mkSystem({
+			stocks: {
+				a: stock('a', 'A', 0),
+				b: stock('b', 'B', 3),
+			},
+			flows: {
+				f: flow('f', 'F', { source: 'a', target: 'b', rateExpression: '-10' }),
+			},
+		});
+		const next = tick(system, initSimulation(system), 1);
+		expect(next.stocks.b).toBe(0);
+		expect(next.stocks.a).toBeCloseTo(3);
+	});
 });

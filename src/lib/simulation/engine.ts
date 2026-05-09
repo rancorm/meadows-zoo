@@ -64,17 +64,23 @@ export function tick(system: System, state: SimulationState, dt: number): Simula
 		}
 	}
 
-	// Pass 3: apply scaled deltas
+	// Pass 3: apply scaled deltas. The same scale applies to both ends of a
+	// flow so that mass is conserved when a draining endpoint is exhausted.
 	for (const flow of Object.values(system.flows)) {
 		const rate = rates.get(flow.id)!;
 		const delta = rate * dt;
+		let scale = 1;
+		if (delta > 0 && flow.source) {
+			scale = scaleFactors.get(flow.source) ?? 1;
+		} else if (delta < 0 && flow.target) {
+			scale = scaleFactors.get(flow.target) ?? 1;
+		}
+		const scaledDelta = delta * scale;
 		if (flow.source && newStocks[flow.source] !== undefined) {
-			const scale = delta > 0 ? (scaleFactors.get(flow.source) ?? 1) : 1;
-			newStocks[flow.source] -= delta * scale;
+			newStocks[flow.source] -= scaledDelta;
 		}
 		if (flow.target && newStocks[flow.target] !== undefined) {
-			const scale = delta < 0 ? (scaleFactors.get(flow.target) ?? 1) : 1;
-			newStocks[flow.target] += delta * scale;
+			newStocks[flow.target] += scaledDelta;
 		}
 	}
 
